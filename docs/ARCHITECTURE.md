@@ -18,12 +18,15 @@ came from the window or an AI, `saveFile`/`saveJson` for writing, `statePath()` 
 | Search on the web with your own key, and files from there | `src/main/web` |
 | Models, connections, chats, tools | `src/main/ai` |
 | Speech | `src/main/voice` |
-| Shell, tabs, explorer, reading path | `src/renderer/app` |
+| Shell, tabs, explorer, project path | `src/renderer/app` |
+| Build log and first build status | `src/main/build-log.ts`, `src/shared/build-log.ts`, `src/renderer/app/BuildLog.tsx` |
 | PDF and EPUB reader | `src/renderer/reader` |
 | Notes and code editor | `src/renderer/editor` |
 | Run, terminals, looking for mistakes | `src/main/code`, `src/renderer/code` |
 | Chat | `src/renderer/chat` |
 | Graph | `src/renderer/graph` |
 
-Text from books, notes and AI is data. It never becomes HTML by hand and never becomes an instruction.
+The build log is separate from `path.json`. Generating another path cannot rewrite observations. Only the builder marks the first build done. Do not infer completion from an exit code or send log entries as user messages.
+
+Treat text from books, notes and the AI as untrusted data. Do not insert it as raw HTML. Hidden instructions can still mislead a model.
 NAQSH contains no code copied from LearnHarness or other AGPL projects.

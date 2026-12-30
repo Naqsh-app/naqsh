@@ -1,6 +1,7 @@
 // What the window knows. One small store; every part reads it with useApp() and changes it with these functions.
 import { useSyncExternalStore } from 'react'
 import type { Attachment, Book, Place, ReadingPath, Term, TreeNode, Workspace } from '@shared/api'
+import type { BuildChange, BuildLog, CheckDraft } from '@shared/build-log'
 import { ask, on } from '../bridge'
 
 export type View = 'path' | 'graph' | 'settings' | 'shelf' | 'recall'
@@ -14,6 +15,9 @@ export interface AppState {
   books: Book[]
   tree: TreeNode[]
   path: ReadingPath | null
+  log: BuildLog | null
+  checkDraft: (CheckDraft & { id?: string }) | null
+  savingCheck: boolean
   terms: Term[]
   sides: [Side, Side] // two editor groups beside each other; the second is empty when not split
   focused: 0 | 1
@@ -26,7 +30,8 @@ export interface AppState {
   shown: string | null
   first: { text: string } | null // the first prompt, on its way to the chat of the project it made
 }
-let state: AppState = { workspace: null, books: [], tree: [], path: null, terms: [], sides: [{ tabs: [], active: null }, { tabs: [], active: null }],
+const noLog = { log: null, checkDraft: null, savingCheck: false }
+let state: AppState = { workspace: null, books: [], tree: [], path: null, terms: [], ...noLog, sides: [{ tabs: [], active: null }, { tabs: [], active: null }],
   focused: 0, left: 'explorer', chat: true, attachments: [], toasts: [], terminal: false, terminals: [], shown: null, first: null }
 const listeners = new Set<() => void>()
 export function set(change: Partial<AppState> | ((state: AppState) => Partial<AppState>)): void {
@@ -116,15 +121,32 @@ export function attach(item: Attachment): void {
   window.dispatchEvent(new Event('focus-chat'))
 }
 
+// Keep the draft when switching between a book, the terminal and the path, but not between projects.
+export function recordCheck(run?: CheckDraft['run']): void {
+  if (!state.checkDraft) set({ checkDraft: { test: '', method: 'Software', source: '', expected: '', observed: '', next: '', run } })
+  openView('path')
+}
+export async function updateLog(change: BuildChange): Promise<void> {
+  const { workspace, log, savingCheck } = state
+  if (!workspace || !log || savingCheck) return
+  set({ savingCheck: true })
+  const saved = await attempt(ask('build:update', { folder: workspace.folder, revision: log.revision, change }))
+  if (state.log !== log || state.workspace?.folder !== workspace.folder) return
+  set({ savingCheck: false, ...(saved && { log: saved, checkDraft: null }) })
+}
+
 // ---------- workspace ----------
 const NONE: [Side, Side] = [{ tabs: [], active: null }, { tabs: [], active: null }]
 /** The main window without a project. The next message makes one. */
-export const leave = (): void => { set({ workspace: null, first: null, books: [], tree: [], path: null, terms: [], sides: NONE, focused: 0, attachments: [], chat: true }); setTimeout(() => window.dispatchEvent(new Event('focus-chat'))) }
+export const leave = (): void => { set({ workspace: null, first: null, books: [], tree: [], path: null, terms: [], ...noLog, sides: NONE, focused: 0, attachments: [], chat: true }); setTimeout(() => window.dispatchEvent(new Event('focus-chat'))) }
 export async function enter(workspace: Workspace, first: AppState['first'] = null): Promise<void> {
-  set({ workspace, first, sides: NONE, focused: 0, attachments: [] })
-  const [tree, books, path, terms] = await Promise.all([ask('files:tree'), ask('books:list').catch(() => []), ask('path:get').catch(() => null), ask('terms:list').catch(() => [])])
+  set({ workspace, first, sides: NONE, focused: 0, attachments: [], path: null, terms: [], books: [], tree: [], ...noLog })
+  const [tree, books, path, terms, log] = await Promise.all([
+    ask('files:tree'), ask('books:list').catch(() => []), ask('path:get').catch(() => null), ask('terms:list').catch(() => []),
+    attempt(ask('build:get', { folder: workspace.folder }))
+  ])
   if (state.workspace?.folder !== workspace.folder) return // you opened another project in the meantime
-  set({ tree, books, path, terms })
+  set({ tree, books, path, terms, log: log ?? null })
   if (path) openView('path')
 }
 export function listen(): () => void {

@@ -78,18 +78,19 @@ Press **Start building**. For anything new, the AI first writes a short plan wit
 it works. In the example it said before it wrote any code: with this spring alone the arm will stop at about 38.4 degrees, not at 45,
 because gravity pulls it down.
 
-Then it proposes one small change at a time. You see each change and each command, and you allow it or not. After that it runs the
-test and tells you the real result, also when it failed. Here the simulation stopped at 38.41 and 38.39 degrees. The plot opens
-beside the answer.
+By default, NAQSH asks before each direct edit or command. In this example the AI ran the simulation. It stopped at 38.41 and
+38.39 degrees. The plot opened beside the answer.
 
 ![The result beside the plot](images/building.png)
 
 This was a simulation with assumed numbers. It says nothing yet about a real arm, and the answer says so too.
 
-When you trust the way it works, you can let it go on without asking, for files or also for commands. You can also write the code yourself,
-run it with F5, and let the AI explain the error when it fails.
+In **Build log**, you can keep that distinction with the result. For this check, choose **Simulation**. Record the prediction (38.4°), the two observations (38.41° and 38.39°) and the assumed arm parameters. A useful next step is to compare those parameters with measurements before choosing a motor.
 
-Everything it changed can be taken back with one click.
+You can change [what needs approval](PRIVACY-AND-SAFETY.md#when-the-ai-builds). Check the file list under the answer.
+[Undo](LIMITS.md#undo) covers recorded changes in `project/`, not everything a command does.
+
+You can also write the code yourself, run it with F5 and ask the AI about errors.
 
 ## 7. It stays
 
@@ -99,11 +100,11 @@ Tomorrow, **Remember** asks you a few words again. The ones you know come back l
 
 | Part | Where it runs |
 |---|---|
-| Your books, notes, search, graph, words | On your computer |
+| Your books, notes, library search, graph, words | Stored or processed locally. Text the AI uses goes to your chosen model. |
 | Dictation and reading aloud | On your computer, after a download of about 520 MB |
 | The AI that answers | At the provider you chose, or on your computer with a local model |
 | Free books and papers | Downloaded from the author, the publisher or arXiv, when you click |
-| Web search, if you connect one | Your key goes only to that service. It gets the search words, not your files |
+| Web search, if you connect one | The search service gets your key and the search words the AI chooses. |
 
 There is no NAQSH server and no NAQSH account.
 

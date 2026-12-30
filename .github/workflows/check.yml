@@ -25,6 +25,9 @@ jobs:
       - name: Every screen opens
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:screens
+      - name: Record a check and reopen its source
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node tests/build-log-app.mjs
       - name: Notes are never lost
         if: runner.os == 'Linux'
         run: xvfb-run -a node tests/notes-app.mjs

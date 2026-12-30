@@ -3,6 +3,7 @@ import { join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, session, shell } from 'electron'
 import { startAi } from './ai'
+import { startBuildLog } from './build-log'
 import { answer, handle, setPage, tell } from './bus'
 import { startCheck } from './code/check'
 import { startTerminals } from './code/terminal'
@@ -113,7 +114,7 @@ else {
     session.defaultSession.setPermissionCheckHandler((_, permission, origin, details) => details.isMainFrame && ownPage(origin)
       && (permission === 'clipboard-sanitized-write' || (permission === 'media' && details.mediaType !== 'video')))
     session.defaultSession.on('will-download', (event) => event.preventDefault()) // the page never saves files by itself; main does
-    startWorkspace(); startLibrary(); startAi(); startVoice(); startGuides(); startShelf(); startPapers(); startWeb(); startRecall(); startCheck(); startTerminals()
+    startWorkspace(); startLibrary(); startBuildLog(); startAi(); startVoice(); startGuides(); startShelf(); startPapers(); startWeb(); startRecall(); startCheck(); startTerminals()
     answer('app:external', ({ url }) => openOutside(url))
     answer('app:version', () => app.getVersion())
     answer('app:theme', ({ light, bar, ink, bg }) => {

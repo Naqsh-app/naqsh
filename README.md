@@ -25,6 +25,7 @@ NAQSH is a guide, not a tutor. How deep you go is your choice. Whoever wants the
 
 - **Guide:** your goal becomes a project path. Start with a small build, ask for **Essential concepts**, or **Plan checks**.
   The supporting pages are right below.
+- **Build log:** keep the source or assumption, expected result, observation and next step with your project. A run can finish without errors and still give the wrong result.
 - **Try an example project:** from the empty workspace, open a reference PDF and run a Python temperature logger, without
   connecting an AI.
 - **The short way:** no time to read? Ask for the most important ideas and words. You get a few of each, what to choose or check
@@ -39,19 +40,19 @@ NAQSH is a guide, not a tutor. How deep you go is your choice. Whoever wants the
 - **Notes:** plain `.md` files with `[[links]]`. You choose who writes them: you (recommended), you together, or the AI.
 - **Graph:** your books, steps, words and notes, and how they connect. A word counts as yours when you explained it in
   your own words.
-- **Build:** the AI works in your project folder. You see and allow every change and every command, or let it work by itself.
+- **Build:** by default, NAQSH asks before the AI edits files in `project/` or runs a command.
 - **Code:** write programs with mistakes marked while you type, run them with one key, and let the AI explain an error or repair it.
 - **Models:** Claude (through your own Claude Code, or a key), ChatGPT, Gemini, Copilot and more, or a model on your own computer
   with Ollama. Switch at the bottom of the chat.
 - **Voice:** dictate, and have answers read aloud. Both run on your computer.
-- **Share:** save a project path as one file for others. It never contains the books or your notes.
+- **Share:** save a project path as one file. Review the text, including short quotes and term meanings, before sharing.
 
 A project is a normal folder: `books/`, `notes/`, `project/`, and `.naqsh/` for the app's own state.
 
 ## Install (Ubuntu, Debian)
 
-Download `naqsh_amd64.deb` from the [releases](https://github.com/naqsh-app/naqsh/releases) and double-click it. It is a beta for Linux.
-[Get started](docs/GETTING-STARTED.md) shows the rest.
+The Linux beta comes as an **unsigned** `naqsh_amd64.deb` on the [releases page](https://github.com/naqsh-app/naqsh/releases).
+Use APT to install the package and its dependencies. See [Get started](docs/GETTING-STARTED.md#1-install).
 
 To build it yourself: `npm install`, then `npm run package -- --linux deb`. You find it in `dist/`.
 
@@ -60,6 +61,7 @@ To build it yourself: `npm install`, then `npm run package -- --linux deb`. You 
     npm start            # build and run
     npm test             # unit tests, no AI
     npm run typecheck
+    bash scripts/check-deb.sh dist/naqsh_amd64.deb  # clean Ubuntu install in Docker
 
 Licence: [AGPL-3.0-or-later](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
@@ -69,13 +71,11 @@ Licence: [AGPL-3.0-or-later](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) an
 
 ## Good to know
 
-- Your messages, and the pages, notes and project files the AI reads, go to the AI provider you choose. Dictation, reading
-  aloud, search and the graph stay on this computer. Book titles are looked up at openlibrary.org.
+- Your AI provider can receive messages, project context, pages, notes, files and command output. Dictation, reading
+  aloud, library search and the graph run on this computer. Book titles are looked up at openlibrary.org.
   When you or the AI search for papers, the search words go to arxiv.org.
   If you connect a web search, the AI's search words go to that service.
-- Everything the AI changes can be taken back with one click. On Linux, its commands can change only the project folder. On Windows
-  and macOS they can reach further, and the question before each command says so. Commands can use the internet: read them first.
-  Commands that you let run by themselves have no internet and none of your other files, and exist only on Linux.
-- Nobody independent has tested the security yet.
-- Linux comes first: it is tested on Ubuntu 24.04. An earlier version was tried on one Windows computer. macOS was never tried.
+- Commands can reach outside `project/` and use the internet. Check [what you allow](docs/PRIVACY-AND-SAFETY.md#when-the-ai-builds).
+- [Undo](docs/LIMITS.md#undo) covers recorded changes in `project/`, not every effect of a command. Back up important work.
+- We know of no independent security review.
 - Scanned books without text can be read, but not searched or selected.

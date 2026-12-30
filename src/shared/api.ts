@@ -1,6 +1,8 @@
 // The contract between the app's two halves. Main (Node) owns files, books, AI and voice. The renderer (the window)
 // owns what you see. Everything they say to each other is typed here, and nowhere else.
 
+import type { BuildChange, BuildLog } from './build-log'
+
 // ---------- workspace: a normal folder ----------
 //   books/     PDF and EPUB files (or links to files elsewhere, listed in .naqsh/library.json)
 //   notes/     .md files with [[wiki links]]
@@ -315,6 +317,8 @@ export interface Calls {
   'papers:cancel': [{ id: string }, void]
   'papers:here': [void, { id: string; state: Paper['state']; progress?: number }[]] // papers of this project that are added or loading, by id without version. Asks nobody
 
+  'build:get': [{ folder: string }, BuildLog]
+  'build:update': [{ folder: string; revision: string; change: BuildChange }, BuildLog]
   'path:get': [void, ReadingPath | null]
   'path:done': [{ stepId: string; done: boolean }, ReadingPath]
   'terms:list': [void, Term[]]

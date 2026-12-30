@@ -1,35 +1,40 @@
 # Known limits
 
-Checked for version 0.8.1 on Ubuntu 24.04. This list says what we know does not work, or was not tested.
+Version 0.8.2. A clean APT install and an upgrade from 0.8.1 were tested in minimal Ubuntu 24.04 containers. The checks cover the executable, desktop entry and linked libraries. Desktop tests run separately. See [installation and signing](GETTING-STARTED.md#1-install).
 
 ## Not tested
-- Version 0.8.1 on Windows. An earlier version was tried on one computer. macOS was never tried.
+- Launching from the applications menu after upgrading NAQSH on a regular Ubuntu desktop.
+- Version 0.8.2 on Windows. An earlier version was tried on one computer. We have not tried macOS on real hardware.
 - Complete chats with ChatGPT, Gemini, Grok and Copilot accounts, and local models on a real Ollama.
 - A real screen reader, and a disk that is really full.
-- Nobody outside the project has tested the security.
+- We know of no independent security review.
 
 ## Protection
-- On Windows and macOS, commands of the AI are not confined. The question before each command says so.
-- The AI can run commands without asking only on a Linux that can lock them in (kernel 6.2 or newer). Elsewhere they always ask.
-- What you start yourself with Run or in the terminal is not confined.
-- An allowed command can use the internet and services on this computer, and can read most files that are not in the usual places for keys.
-- NAQSH knows files with keys by their names, such as `.env`, `secrets.toml` or `id_ed25519`. It cannot know a key in a file with another name.
-- When such a file comes into the project while a command runs that nobody was asked about, NAQSH stops the command within about a second. In
-  that second the command can read it.
-- A project from someone else that says the AI writes the notes is treated as "Together": each note and each meaning is asked about. The AI
-  writes notes without asking only in a project where you chose that yourself in Settings, on this computer.
+- Linux confinement needs a working helper, Landlock version 3 or later and seccomp. Without it, an approved command can change files outside `project/`. See [command permissions](PRIVACY-AND-SAFETY.md#when-the-ai-builds).
+- Checks for secrets can miss files or values. An automatic command can read a new key file before NAQSH detects it and tries to stop the command.
+- If an imported project says the AI writes notes, NAQSH uses **Together** unless you chose AI notes for that folder on this computer.
+
+## Undo
+**Undo** reverses the recorded file changes in `project/` for one answer. **Put back** reapplies them.
+NAQSH keeps copies in `.naqsh/undo/` for the last 30 answers with recorded changes across all chats in the project.
+Deleting a chat removes its copies.
+
+- Before an AI command, NAQSH saves up to 20,000 files, 10 MB per file and 300 MB total. It skips links, unreadable files and folders such as `.git`, `node_modules`, `.venv`, `build`, `dist`, `out` and `target`.
+- Check the file list at the end of the answer. The **Undo does not cover** warning names up to six gaps and counts the rest. Some changes can go undetected.
+- Avoid editing files while a command runs. NAQSH compares files before and after the command, so Undo can remove your edits too. If file contents change later, Undo can refuse to proceed.
+- Undo cannot reverse network requests or changes outside `project/`. Keep a separate backup.
 
 ## Files
 - A part of an EPUB with more than 40,000 tags or 2 million signs is shown as text, without pictures and layout. After 3 million letters it is cut, and says so.
 - A project whose books, notes or project folder is itself a link does not open.
 - Notes in UTF-16 or old Windows encodings cannot be edited. They are not changed.
-- Undo also takes back what you edited in the project folder while a command was running. "Put back" returns it.
 - If you rename a project folder while it is open, the next save makes the old folder again, with that note.
 - Projects with tens of thousands of files are slow.
 
 ## Code
+- **Build log** entries and the first build's status are editable records, not independent verification. A revised goal or first build no longer shows the old completion mark. Earlier checks stay in the project. Save your check before leaving the project. The log holds up to 1,000 checks or 4 MB.
 - **Plan checks** asks for a test plan. The AI can make mistakes. Compare actual results with the source. A command exit code describes only that process. Saved chats can be edited, and older chats may have no exit status recorded.
-- Mistakes are marked in Python, C, C++ and JSON only, and not on Windows. For Python these are mistakes of grammar and unknown names, not of types. On macOS the compiler is not confined while it looks.
+- Mistakes are marked in Python, C, C++ and JSON only, and not on Windows. For Python these are mistakes of grammar and unknown names, not of types. Without Linux confinement, code checkers run with your permissions.
 - On Windows, in a narrow terminal, a long file name in the output is broken over two lines. The link on it does not work then. "Go to line" does for Python, not always for compilers.
 - Run compiles one C or C++ file. For programs of several files, use the terminal.
 - There is no completion by AI while you type, no jump to a definition, no debugger, and no view of Git.

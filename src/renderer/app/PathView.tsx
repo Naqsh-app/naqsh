@@ -4,7 +4,9 @@ import type { Mode, Study } from '@shared/api'
 import { runnable } from '@shared/code'
 import { useModels } from '../chat/ModelPicker'
 import { ask } from '../bridge'
-import { attempt, openFile, openPlace, openView, set, useApp } from './store'
+import { finished } from '@shared/build-log'
+import { BuildLog } from './BuildLog'
+import { attempt, openFile, openPlace, openView, set, updateLog, useApp } from './store'
 import { addBooks, shareGuide } from './commands'
 import { StarBadge } from '../look/Star'
 import { WordStars } from '../look/Wall'
@@ -19,9 +21,11 @@ export function PathView() {
   const tree = useApp((s) => s.tree)
   const programs = tree.find((n) => n.path === 'project')?.children?.filter((n) => !n.dir && runnable(n.path)) ?? []
   const program = programs.length === 1 ? programs[0] : null
+  const log = useApp((s) => s.log), busy = useApp((s) => s.savingCheck || !!s.checkDraft)
   const { models, loaded } = useModels()
   const connected = models.length > 0
   if (!path) return <div className="page-empty"><p>Tell the guide what you want to build. Your first build and the pages that help will appear here.</p></div>
+  const built = finished(log, path)
   const done = path.steps.filter((s) => s.done).length
   // These go out as your own words. So no title is in them: it may come from a web page or from a shared path, and could hold an order.
   const say = (text: string, mode: Mode, study: Study | null = null) => {
@@ -32,14 +36,19 @@ export function PathView() {
     <div className="path-view"><article>
       <p className="faint">{path.field}</p><h1>{path.goal}</h1><p className="lead">{path.summary}</p>
       <section className="first-build" aria-label="First build">
-        <h2>First build</h2><p dir="auto">{path.firstBuild}</p>
+        <div className="log-heading"><h2>{built ? 'First build · Marked done' : 'First build'}</h2>
+          {log && <button className="link" disabled={busy} onClick={() => void updateLog({ action: 'finish', build: built ? null : { goal: path.goal, firstBuild: path.firstBuild } })}>{built ? 'Reopen first build' : 'Mark first build done'}</button>}
+        </div>
+        <p dir="auto">{path.firstBuild}</p>
         {program && <div className="row"><button className={connected ? 'link' : 'go'} onClick={() => openFile(program.path)}>Open {program.name}</button><span className="soft">Review the code before you run it.</span></div>}
         {loaded && (connected ? <div className="row">
-          <button className="go" onClick={() => say('Start the first build in my project path. Show me the plan and how we will check it before making changes.', 'build')}>Start building</button>
+          {built ? <button className="go" onClick={() => say('Suggest the next small build after the first one in my project path. Give a reason, a source or assumption and one check. Ask me about my results if you need them. Do not make changes.', 'ask')}>Suggest next build</button>
+            : <button className="go" onClick={() => say('Start the first build in my project path. Show me the plan and how we will check it before making changes.', 'build')}>Start building</button>}
           <button className="alt" onClick={() => say('Give me the essential concepts for my first build. Summarize the most important ideas and words, the decisions they affect and the pages you read. Flag assumptions.', 'ask')}>Essential concepts</button>
           <button className="link" onClick={() => say('Plan checks for my first build. Give me inputs, expected results and the source or assumption behind each. Say what needs a real measurement. Do not run anything.', 'ask')}>Plan checks</button>
         </div> : <div className="row"><button className="alt" onClick={() => openView('settings')}>Connect a model</button><span className="soft">For summaries and help building</span></div>)}
       </section>
+      <BuildLog path={path} />
       <div className="reading"><h2>Read in depth</h2><p className="soft" aria-live="polite">{done} of {path.steps.length} steps read · <button className="link" onClick={() => void shareGuide()}>Share this path</button></p></div>
       <WordStars terms={terms} />
       <ol>{path.steps.map((s, i) => {

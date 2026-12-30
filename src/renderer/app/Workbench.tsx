@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { ChatPanel } from '../chat/ChatPanel'
 import { listenForQuotes } from '../editor/Editor'
 import { isPicture } from '@shared/pictures'
+import { finished } from '@shared/build-log'
 import { Picture } from '../editor/Picture'
 import { ask, pathOf } from '../bridge'
 import { useRecall } from '../recall/useRecall'
@@ -93,6 +94,7 @@ export function Workbench() {
   const workspace = useApp((s) => s.workspace), first = useApp((s) => s.first), left = useApp((s) => s.left), chat = useApp((s) => s.chat), split = useApp((s) => s.sides[1].tabs.length > 0)
   const path = useApp((s) => s.path), terms = useApp((s) => s.terms), books = useApp((s) => s.books), terminal = useApp((s) => s.terminal), running = useApp((s) => s.terminals.filter((t) => t.ended === undefined).length)
   useEffect(() => { let stop = () => {}, live = true; void import('../code/terminals').then((m) => { if (live) { const quiet = m.listenToTerminals(); stop = () => { quiet(); m.forgetTerminals() } } }); return () => { live = false; stop() } }, [])
+  const log = useApp((s) => s.log), count = log?.checks.length ?? 0
   const [drop, setDrop] = useState(false)
   const recall = useRecall()[0], due = (workspace && recall?.due.length) || 0
   const depth = useRef(0)
@@ -120,8 +122,8 @@ export function Workbench() {
         <div className="right" hidden={!chat}><Handle name="chat" edge={-1} /><div className="right-in"><Guard name="The chat"><ChatPanel first={first} /></Guard></div></div>
       </div>
       <footer className="status">
-        {path && <button onClick={() => openView('path')}>{path.steps.filter((s) => s.done).length} of {path.steps.length} steps read</button>}
-        {terms.length > 0 && <button onClick={() => set({ left: 'terms' })}>{terms.filter((t) => t.state === 'explained').length} of {terms.length} words explained</button>}
+        {path && <button onClick={() => openView('path')}>{finished(log, path) ? 'First build marked done' : 'First build'}{log && ` · ${count} ${count === 1 ? 'check' : 'checks'} recorded`}</button>}
+        {!path && terms.length > 0 && <button onClick={() => set({ left: 'terms' })}>{terms.filter((t) => t.state === 'explained').length} of {terms.length} words explained</button>}
         {due > 0 && <button className="accent" onClick={() => openView('recall')}>{due === 1 ? '1 word' : `${due} words`} to remember</button>}
         {reading > 0 && <span>Reading {reading === 1 ? 'one book' : `${reading} books`} to make {reading === 1 ? 'it' : 'them'} searchable</span>}
         <span className="grow" />{workspace && <button onClick={() => runCommand('terminal')}>Terminal{running && !terminal ? ` (${running} running)` : ''}</button>}<button onClick={flip}>Light or dark</button>

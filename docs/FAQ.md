@@ -26,7 +26,7 @@ strongest in engineering and computing.
 
 **How is it different from ChatGPT or Claude?**
 You can use the same models inside NAQSH. The difference is what happens around them: your books with page links, a path for your goal,
-a project folder where nothing changes without your say, and study modes and words that come back, if you want them.
+a project folder with [approval settings](PRIVACY-AND-SAFETY.md#when-the-ai-builds), and optional study and review.
 
 **How is it different from an AI code editor?**
 A code editor helps you to write code quickly in a large project. NAQSH helps you to understand a field while you build something in it.
@@ -46,10 +46,10 @@ The app itself is in English. You can write to the AI in your own language, and 
 understands about 100 languages, and reading aloud speaks 31, among them Arabic, French and English.
 
 **Does it work without internet?**
-Reading, notes, search, the graph and "Remember" do. The AI needs the internet, unless you use a model on your own computer.
+Reading, notes, library search, the graph and "Remember" work offline. You can use a local model offline too. Online searches and downloads still need a connection.
 
 **Windows and macOS?**
-Prepared, but not tested yet. Help is welcome.
+An earlier version was tried on one Windows computer. macOS has not been tested. See [Known limits](LIMITS.md#not-tested).
 
 **What if I stop using it?**
 Your books, notes and project are normal files in normal folders. Delete the app and they are still there.

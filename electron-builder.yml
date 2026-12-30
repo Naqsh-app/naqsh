@@ -17,7 +17,12 @@ linux:
   description: The books you need, beside the AI you build with.
   mimeTypes: [application/x-naqsh]
   syncDesktopName: true
-deb: { maintainer: 'NAQSH <naqsh-app@users.noreply.github.com>', artifactName: 'naqsh_${arch}.${ext}', fpm: [--replaces, vsprompt, --conflicts, vsprompt] } # it was called vsprompt until 0.3
+deb:
+  maintainer: 'NAQSH <naqsh-app@users.noreply.github.com>'
+  artifactName: 'naqsh_${arch}.${ext}'
+  fpm: [--replaces, vsprompt, --conflicts, vsprompt] # it was called vsprompt until 0.3
+  # An explicit list replaces electron-builder's defaults. Keep those plus GBM and ALSA.
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libgbm1, 'libasound2t64 | libasound2']
 appImage: { artifactName: 'NAQSH-${arch}.${ext}' }
 win: { target: [{ target: nsis, arch: [x64] }], icon: build/icon.png, artifactName: 'NAQSH-${arch}-setup.${ext}' }
 nsis: { oneClick: true, perMachine: false }

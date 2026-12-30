@@ -44,7 +44,8 @@ It is a guide, not a tutor. You choose how deep you go:
 | 2. Get a path | A few short steps with exact pages, and the first small thing worth building |
 | 3. Read, or get it in short | The book opens on the right page, with the sentence marked. Or the AI gives you the main ideas and words, with links to the pages |
 | 4. Go deeper, if you want | Explain words yourself, get quizzed, write notes that grow into a graph |
-| 5. Build | You write code, or the AI proposes it. You see and allow each change, or let the AI work by itself and look afterwards |
+| 5. Build | Write code yourself or review the AI's proposed edits and commands. You can change [what needs approval](PRIVACY-AND-SAFETY.md#when-the-ai-builds). |
+| 6. Check | Compare the result with the prediction. Save your observations and your next step in the build log. |
 
 ## Who it is for
 

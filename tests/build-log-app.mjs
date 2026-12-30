@@ -1,0 +1,112 @@
+// An offline project, a real Python run and a local stand-in for a model with a long name.
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { join } from 'node:path'
+import { launch, toMain } from './launch.mjs'
+
+const model = 'deepseek-r1-distill-qwen-32b-instruct:Q4_K_M'
+const calls = []
+const server = createServer(async (req, res) => {
+  let data = ''
+  for await (const chunk of req) data += chunk
+  const json = (v) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(v))
+  if (req.url === '/api/version') return json({ version: '0.12.0' })
+  if (req.url === '/api/tags') return json({ models: [{ model }] })
+  if (req.url === '/api/show') return json({ capabilities: ['completion', 'tools', 'thinking'], model_info: {} })
+  if (req.url !== '/api/chat') return res.writeHead(404).end()
+  calls.push(JSON.parse(data))
+  res.writeHead(200, { 'content-type': 'application/x-ndjson' }).end('{"message":{"content":"Next proposal"}}\n{"message":{"content":""},"done":true,"done_reason":"stop"}\n')
+})
+const { app, page, errors } = await launch()
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+const button = (name) => page.getByRole('button', { name, exact: true })
+const shot = async (name) => { if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `${name}.png`) }) }
+const log = page.locator('.build-log')
+const status = page.locator('.status')
+const match = async (selector, text) => page.locator(selector).filter({ hasText: text }).first().waitFor()
+page.setDefaultTimeout(10000)
+try {
+  await toMain(page)
+  await button('Try an example project').click()
+  await button('Open convert.py').click()
+  await page.waitForSelector('.cm-content:has-text("celsius")')
+  await app.evaluate(({ dialog }) => { dialog.showMessageBox = async () => ({ response: 1, checkboxChecked: false }) })
+  await page.click('button:has-text("Run")')
+  await match('.xterm-rows', '255 mV = 25.5 C')
+  await page.locator('.verdict').getByText('Record a check').click()
+  await match('.check-form', 'Exit code 0')
+  await page.getByLabel('What did you test?').fill('Convert 255 mV without losing the fraction')
+  await page.getByRole('combobox', { name: 'How?' }).selectOption('Simulation')
+  await page.getByLabel('Link a supporting page').selectOption('1')
+  await page.getByLabel('Expected', { exact: true }).fill('25.5 C')
+  await page.getByLabel('Observed', { exact: true }).fill('25.5 C at 2 s')
+  await page.getByLabel('Next step (optional)').fill('Try 315 mV and check for 31.5 C.')
+  await button('Open convert.py').click()
+  await page.locator('.verdict').getByText('Resume check').click()
+  assert.equal(await page.getByRole('textbox', { name: 'Observed' }).inputValue(), '25.5 C at 2 s')
+  await button('Save check').click()
+  await match('.status', '1 check recorded')
+  assert.doesNotMatch(await status.innerText(), /done|verified/i)
+  await page.click('.terminal-tabs [aria-label^="Hide"]')
+  await button('Mark first build done').click()
+  await match('.status', 'First build marked done')
+  await page.reload()
+  await toMain(page, 'Temperature logger')
+  await match('.status', 'First build marked done · 1 check recorded')
+  await log.locator('summary').first().click()
+  assert.match(await log.innerText(), /25.5 C at 2 s/)
+  await shot('build-log')
+  await log.locator('dd button').click()
+  await page.waitForSelector('.textLayer:has-text("Check the readings")')
+  const path = () => page.getByRole('tab', { name: 'Project path', exact: true }).click()
+  await path()
+  await log.locator('summary').first().click()
+  await button('Edit check').click()
+  await page.getByLabel('Next step (optional)').fill('Local draft 423: do not send')
+  await button('Save check').click()
+  await match('.build-log', 'Local draft 423')
+  console.log('ok   a real run links to the log, a draft survives tab changes, and the check and its source survive reopening')
+
+  await page.locator('.first-build').getByText('Connect a model').click()
+  await page.locator('.provider', { hasText: 'A model on your own computer' }).getByRole('button', { name: 'Connect' }).click()
+  await page.fill('.address input >> nth=0', `http://127.0.0.1:${server.address().port}`)
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.chat .pill:has-text("deepseek")')
+  await path()
+  await page.click('.modes button:text-is("Build")')
+  const fits = async (selector) => {
+    const label = page.locator(selector).first()
+    assert.equal(await label.innerText(), model)
+    assert.ok(await label.evaluate((el) => [el, el.parentElement].every((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)), selector)
+  }
+  for (const width of [420, 300]) {
+    await page.evaluate((w) => document.documentElement.style.setProperty('--chat', `${w}px`), width)
+    await fits('.pill .model-name')
+    await page.locator('.picker button.pill').click()
+    await fits('.option .model-name')
+    await page.keyboard.press('Escape')
+    await page.locator('.auto-open').click()
+    await page.waitForSelector('.auto-menu')
+    await page.keyboard.press('Escape')
+  }
+  console.log('ok   exact model name fits in Build and the menu at 420 and 300 px')
+  await page.fill('.composer textarea', 'Keep this question')
+  await button('Suggest next build').click()
+  await match('.ai .md', 'Next proposal')
+  assert.equal(calls.length, 1)
+  assert.doesNotMatch(JSON.stringify(calls), /Local draft 423|Keep this question/)
+  assert.ok(!calls[0].tools.some((t) => ['run_command', 'write_file', 'edit_file'].includes(t.function.name)))
+  assert.equal(await page.inputValue('.composer textarea'), 'Keep this question')
+  await button('Reopen first build').click()
+  await button('Start building').waitFor()
+  await log.locator('summary').first().click()
+  await log.getByText('Remove', { exact: true }).click()
+  await button('Delete this check').click()
+  await match('.status', '0 checks recorded')
+  assert.deepEqual(errors, [])
+  console.log('ok   the next suggestion is read-only, leaves drafts and local checks alone, and the first build can be reopened')
+} catch (error) {
+  await shot('build-log-failure').catch(() => {})
+  console.error(errors)
+  throw error
+} finally { server.close(); await app.close() }

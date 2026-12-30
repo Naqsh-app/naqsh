@@ -26,9 +26,8 @@ A word only counts as explained when you explained it in your own words and it w
 show exactly that. There are no points, no streaks and no badges for being online.
 
 **6. You stay in charge while building.**
-The AI shows each change and each command before it happens. You say yes or no. When you know what you are doing, you
-can let it work by itself. One click takes back what it changed. On Linux, its
-commands can write only in your project and in temporary folders.
+By default, you review proposed edits and commands. Check [what commands can access](PRIVACY-AND-SAFETY.md#what-commands-can-access)
+before allowing them. [Undo](LIMITS.md#undo) covers recorded file changes, not every effect of a command.
 
 **7. Your work belongs to you.**
 A project is a normal folder with books, notes and code. Notes are plain Markdown files. If you stop using NAQSH, everything is still
@@ -58,7 +57,7 @@ If you already understand the subject and only want to write code faster, an AI 
 We prefer to say this now:
 
 - **You want a finished result and do not care how it works.** NAQSH gives you the main ideas before it builds, at least in short.
-- **You work on Windows or macOS today.** Those versions are not tested yet.
+- **You need a tested Windows or macOS release.** See [what we tested](LIMITS.md#not-tested).
 - **You have no AI plan and no key.** The app is free, but the AI is not always. A local model or a free key is possible, with limits.
 - **Your field has few open books.** The free shelf and arXiv are strong in engineering, computing, mathematics and physics, and weak
   in medicine or law. Your own PDF and EPUB books work in any field.

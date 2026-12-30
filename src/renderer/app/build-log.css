@@ -1,0 +1,19 @@
+.log-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.log-heading h2, .check-form legend { font: 600 18px/1.35 var(--serif); margin-bottom: 5px; }
+.log-heading button { font-size: 13px; }
+.build-log, .check-form { margin-bottom: 26px; }
+.build-log summary { padding: 8px 0; cursor: pointer; }
+.build-log summary:hover { color: var(--accent); }
+.build-log summary span { margin-inline-start: 6px; }
+.logged-check { border-bottom: 1px solid var(--line); }
+.logged-check[open] { padding-bottom: 12px; }
+.logged-check dt { font-size: 12px; color: var(--soft); margin-top: 7px; }
+.logged-check dl, .logged-check dd { margin: 0; }
+.logged-check dd { white-space: pre-wrap; }
+.check-form fieldset { min-width: 0; border: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.check-form label { display: grid; gap: 4px; min-width: 0; font-size: 13px; color: var(--soft); }
+.check-form :is(input, select, textarea) { min-width: 0; width: 100%; color: var(--ink); font-size: 14px; }
+.check-form textarea { resize: vertical; }
+.check-pair { display: flex; flex-wrap: wrap; gap: 10px; }
+.check-pair label { flex: 1 1 175px; }
+.check-form .row { margin-top: 0; }

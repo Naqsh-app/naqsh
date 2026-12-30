@@ -1,8 +1,9 @@
 # What NAQSH can do
 
-Version 0.8.1. What does not work yet is in [Known limits](LIMITS.md).
+Version 0.8.2. What does not work yet is in [Known limits](LIMITS.md).
 
 ## Start with a small build
+- **Build log:** record a check on the project path or from a finished Run. Link a source page, compare expected and observed results and write down the next step. You decide when the first build is done. You can reopen it or ask for a next build.
 - **Project path:** the first build comes first. Start building, ask for **Essential concepts**, or choose **Plan checks** for expected results. Read the supporting pages when you want.
 - **Try an example project:** a two-page sensor reference and a Python simulation with three checks. No model or hardware needed. Run requires Python 3.
 - **Command results:** the chat shows recorded exit codes, timeouts and stops. They describe what ran, not whether a design is correct.
@@ -16,7 +17,7 @@ Version 0.8.1. What does not work yet is in [Known limits](LIMITS.md).
 - **The web:** when your books, the free shelf and arXiv have nothing that fits, the AI searches online for articles, manuals, course notes and
   free books. You connect Tavily, Exa or Brave Search with your own key; all three had a free allowance in December 2026. A PDF or EPUB is
   added with one click. Anything else opens in your browser: save it as a PDF, drop it into the window, and the AI can use it.
-- **Share a path** as one small file. It holds the steps and the words, never your books, notes or chats.
+- **Share a path** as one small file with steps, term meanings and short quotes. It does not bundle books, notes or chats.
 
 ## Read
 - Find in the book, table of contents, zoom, dark pages, two books side by side.
@@ -41,17 +42,13 @@ Version 0.8.1. What does not work yet is in [Known limits](LIMITS.md).
 
 ## Build
 - **Guide** finds what to read, **Ask** explains, **Build** changes files in your project.
-- Before each change you see exactly what will be written. Before each command you see all of it.
-- **Let it work by itself**, when you want: only files, or files and commands. You choose it for each project, below the message box, and
-  can switch it off at any moment. Notes and meanings are still yours.
-- **Undo** takes back everything one answer changed, and can put it back.
-- On Linux, commands can write only in the project, in temporary folders and in a package cache of their own.
-- Commands that run without your yes are locked in further: no internet, and none of your other files. One that needs the internet asks.
-  Where a computer cannot do this (Windows, macOS, old Linux), commands always ask.
+- **Ask me first** is the default for direct edits in `project/` and shell commands. You can approve one action or allow more of the same kind in that chat.
+- Below the message box, you can allow automatic edits for this project. On supported Linux systems, you can also allow restricted commands. See [command access](PRIVACY-AND-SAFETY.md#what-commands-can-access).
+- **Undo** and **Put back** apply to the [recorded file changes](LIMITS.md#undo) in one answer.
 
 ## Write code
 - Colours, folding, words to complete, several cursors, and the right indentation for each language.
-- **Mistakes are marked while you type** in Python, C, C++ and JSON. NAQSH only looks at the text and runs nothing.
+- **Mistakes are marked while you type** in Python, C, C++ and JSON. NAQSH can run Python or a compiler to check the text without running your program.
 - **Run** (F5) for Python, C, C++, JavaScript, TypeScript, Go, Java, Rust and shell files. The language has to be installed on your computer.
   C and C++ are compiled into the folder `build`. A Python project with a `.venv` uses it.
 - When a program fails: go to the line, let the AI **explain the error** (it asks you first what you think), or let it **fix it**.
@@ -67,7 +64,7 @@ What NAQSH does not have: completion by AI while you type, jumping to a definiti
 - Models on your own computer with Ollama or a similar server.
 - Tokens and estimated cost are shown under the chat.
 
-Tested in full with Claude. The others still need a complete test with real accounts.
+We tried a full chat with Claude. See [Known limits](LIMITS.md#not-tested) for gaps in testing.
 
 ![Choosing a model](images/models.png)
 

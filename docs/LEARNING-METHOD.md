@@ -35,7 +35,7 @@ you use it. If a step does not land, it stops and tries another way. At the end 
 
 ### Check my work
 The AI reads what you built and first lets you explain it. Then it names at most five problems, the most serious first, with file and
-line. It changes nothing. You find the repair.
+line. This mode does not edit files in `project/` or run shell commands. You find the repair.
 
 ## Remember
 

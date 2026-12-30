@@ -1,13 +1,14 @@
 // Below the editor: what your programs say, and a shell.
 import { ChevronDown, Plus, RotateCw, Square, SquareTerminal, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { set, useApp } from '../app/store'
+import { recordCheck, set, useApp } from '../app/store'
 import { ask } from '../bridge'
 import { askAbout, closeTerminal, goTo, mount, placeOf, startTerminal } from './terminals'
 import './terminal.css'
 
 export default function TerminalPanel() {
   const terminals = useApp((s) => s.terminals), shown = useApp((s) => s.shown)
+  const canLog = useApp((s) => !!s.path && !!s.log && !s.savingCheck), drafting = useApp((s) => !!s.checkDraft)
   const host = useRef<HTMLDivElement>(null)
   useEffect(() => (shown && host.current ? mount(shown, host.current) : undefined), [shown])
   const now = terminals.find((t) => t.id === shown)
@@ -32,6 +33,7 @@ export default function TerminalPanel() {
       </div>
       {now?.ended !== undefined && <div className={`verdict ${failed ? 'bad-side' : ''}`} role="status">
         <span>{!now.run ? 'This terminal has ended.' : failed ? `Ended with an error (code ${now.ended}).` : 'Ended without an error.'}</span>
+        {canLog && now.run && <button className="link" onClick={() => recordCheck({ file: now.run!, code: now.ended! })}>{drafting ? 'Resume check' : 'Record a check'}</button>}
         {place && <button className="link" onClick={() => goTo(place)}>Go to line {place.line}</button>}
         {failed && now.run && <><button className="alt" onClick={() => askAbout(now.id, 'explain')}>Explain the error</button><button className="alt" onClick={() => askAbout(now.id, 'fix')}>Fix it</button></>}
       </div>}

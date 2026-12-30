@@ -51,7 +51,9 @@ export function ModelPicker({ models, current, thinking, choose }: ReturnType<ty
   const offered = others.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)))
   return (
     <div className="picker" ref={box}>
-      <button ref={pill} className="pill" title={now?.name} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setOpen(!open); setFilter(''); setOlder(false) }}>{now?.name ?? 'Choose a model'}<ChevronDown size={13} /></button>
+      <button ref={pill} className="pill" title={now?.name} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setOpen(!open); setFilter(''); setOlder(false) }}>
+        <span className="model-name">{now?.name ?? 'Choose a model'}</span><ChevronDown size={13} />
+      </button>
       {now && now.thinking.length > 0 && (
         <select className="pill" aria-label="Thinking level" value={thinking} onChange={(e) => void choose({ thinking: e.target.value })}>
           {now.thinking.map((level) => <option key={level} value={level}>{level === 'off' ? 'no thinking' : level}</option>)}
@@ -65,7 +67,9 @@ export function ModelPicker({ models, current, thinking, choose }: ReturnType<ty
             {groups.filter(([, list]) => list.length).map(([name, list]) => (
               <div key={name}><h3>{name}</h3>{list.map((m) => (
                 <div className="option" key={m.ref}>
-                  <button className="grow" title={m.name} aria-current={m.ref === current || undefined} onClick={() => take(m.ref)}>{m.ref === current ? <Check size={13} /> : <span className="gap" />}{m.name}</button>
+                  <button className="grow" title={m.name} aria-current={m.ref === current || undefined} onClick={() => take(m.ref)}>
+                    {m.ref === current ? <Check size={13} /> : <span className="gap" />}<span className="model-name">{m.name}</span>
+                  </button>
                   <button className={`star ${m.favourite ? 'on' : ''}`} aria-label={`${m.favourite ? 'Remove from' : 'Add to'} favourites: ${m.name}`} onClick={() => void choose({ favourite: m.ref })}><Star size={13} /></button>
                 </div>))}</div>
             ))}
