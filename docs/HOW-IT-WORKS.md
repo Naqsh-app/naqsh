@@ -1,7 +1,7 @@
 # How NAQSH works
 
-One example from beginning to end. The pictures come from a real session with Claude. The learner was played by a second AI, so that no
-private chat is shown.
+One example from beginning to end. The pictures come from a real session with Claude. The answers of the user were
+written by an AI too, so that no private chat is shown.
 
 ## 1. You say what you want to build
 
@@ -15,13 +15,14 @@ chat is enough, and your project begins.
 ## 2. You get a project path
 
 The AI looks for the few ideas that decide whether this project works. It searches your books, reads the pages, and puts them in
-order. In this example it took less than half a minute and gave five steps:
+order. In this example it gave a first build, a simulation of one joint, and six steps:
 
-1. How the arm corrects itself, like a spring and a brake
-2. How to judge the motion and tune the settings
-3. How to stop the arm from sagging under its own weight
-4. Why a gentle start and stop shakes less
-5. What software cannot fix: weak motors and loose gears
+1. How a controller uses a sensor to correct the arm
+2. A software spring and a software brake
+3. Judging the motion and tuning it
+4. Holding the arm up against gravity
+5. Asking for a gentle move, not a jump
+6. When the problem is the hardware
 
 Each step has the pages, the words you will learn, and the reason why **your** project needs it. The app checks that every page and
 quote exists before it shows the path. A source that is not in your library yet is shown as such, and nobody has checked its pages.
@@ -41,8 +42,11 @@ links to the pages it used.
 
 ![Reading beside the chat](images/reading.png)
 
-**You do not want to read?** Write that. The AI gives you the few ideas and words that decide whether your project works, what to choose or
-check because of each, and links to the pages. Then you go on with step 6.
+**You do not want to read?** Press **Essential concepts**. The AI gives you the few ideas and words that decide whether your project
+works, what to choose or check because of each, and links to the pages. It says which parts are its own assumptions. Then you go on
+with step 6.
+
+![Essential concepts](images/essential-concepts.png)
 
 ## 4. You make it yours, if you want
 
@@ -54,8 +58,9 @@ This step and the next are for those who want the knowledge to stay. You can bui
 - **Quiz me:** questions that become harder when you are right.
 - **Check my work:** an honest look at what you built.
 
-In the example the learner asked why the arm shakes. The AI did not explain it. It gave a small number example and asked:
-*"At the exact moment the arm reaches 45 degrees, how hard is the motor pushing, and is the arm standing still or moving?"*
+In the example the learner asked why the arm shakes. The AI did not explain it. It gave a simple case and asked:
+*"You let go of the arm at rest, some distance from the target, on the smooth table with no friction. Describe what it does from then
+on, including what the push does along the way."*
 Whoever answers that has found the reason alone.
 
 ![A lesson](images/teach-me.png)
@@ -69,9 +74,17 @@ plain text files, and you link them with `[[double brackets]]`.
 
 ## 6. You build
 
-Switch to **Build**. For anything new, the AI first writes a short plan with the words you learned, and the test that will show whether
-it works. Then it proposes one small change at a time. You see each change and each command, and you allow it or not. After that it runs
-the test and tells you the real result, also when it failed.
+Press **Start building**. For anything new, the AI first writes a short plan with the words you learned, and the test that will show whether
+it works. In the example it said before it wrote any code: with this spring alone the arm will stop at about 38.4 degrees, not at 45,
+because gravity pulls it down.
+
+Then it proposes one small change at a time. You see each change and each command, and you allow it or not. After that it runs the
+test and tells you the real result, also when it failed. Here the simulation stopped at 38.41 and 38.39 degrees. The plot opens
+beside the answer.
+
+![The result beside the plot](images/building.png)
+
+This was a simulation with assumed numbers. It says nothing yet about a real arm, and the answer says so too.
 
 When you trust the way it works, you can let it go on without asking, for files or also for commands. You can also write the code yourself,
 run it with F5, and let the AI explain the error when it fails.

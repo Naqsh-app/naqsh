@@ -1,11 +1,12 @@
 // The left side: books first, then your notes, then what you build.
-import { Book as BookIcon, ChevronRight, FilePlus, FileText, FolderPlus, Plus, Library } from 'lucide-react'
+import { Book as BookIcon, ChevronRight, FilePlus, FileText, FolderPlus, Image, Plus, Library } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Book, TreeNode } from '@shared/api'
 import { ask } from '../bridge'
 import { saveOpen } from '../editor/Editor'
 import { openShelf } from '../shelf/part'
 import { runnable } from '@shared/code'
+import { isPicture } from '@shared/pictures'
 import { addBooks, addFolder, newNote, runFile, someProject } from './commands'
 import { attach, attempt, focusBack, openFile, openPlace, renamed, toast, useApp } from './store'
 
@@ -79,7 +80,7 @@ export function Explorer() {
       <button className="node" aria-expanded={!shut.has(node.path)} style={{ paddingLeft: 8 + depth * 12 }} onContextMenu={(e) => menu.show(e, choices)}
         onClick={() => setShut((s) => { const next = new Set(s); if (!next.delete(node.path)) next.add(node.path); return next })}><ChevronRight size={13} className={shut.has(node.path) ? '' : 'turned'} />{node.name}</button>
       {!shut.has(node.path) && <>{naming(node.path, depth + 1)}{node.children?.map((c) => row(c, depth + 1))}</>}</Fragment>
-    return <button key={node.path} className={`node ${active === `file:${node.path}` ? 'on' : ''}`} style={{ paddingLeft: 12 + depth * 12 }} onClick={(e) => openFile(node.path, e.ctrlKey || e.metaKey ? 1 : undefined)} onContextMenu={(e) => menu.show(e, choices)}><FileText size={13} />{node.name.replace(/\.md$/, '')}</button>
+    return <button key={node.path} className={`node ${active === `file:${node.path}` ? 'on' : ''}`} style={{ paddingLeft: 12 + depth * 12 }} onClick={(e) => openFile(node.path, e.ctrlKey || e.metaKey ? 1 : undefined)} onContextMenu={(e) => menu.show(e, choices)}>{isPicture(node.path) ? <Image size={13} /> : <FileText size={13} />}{node.name.replace(/\.md$/, '')}</button>
   }
   const part = (name: string) => tree.find((n) => n.path === name)?.children ?? []
   return (

@@ -3,6 +3,8 @@ import { BookMarked, Columns2, Files, Folders, Layers, MessageSquare, Network, P
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChatPanel } from '../chat/ChatPanel'
 import { listenForQuotes } from '../editor/Editor'
+import { isPicture } from '@shared/pictures'
+import { Picture } from '../editor/Picture'
 import { ask, pathOf } from '../bridge'
 import { useRecall } from '../recall/useRecall'
 import { addBooks, newNote, runCommand } from './commands'
@@ -39,6 +41,7 @@ function Body({ tab, active }: { tab: Tab; active: boolean }): ReactNode {
     const book = books.find((b) => b.id === tab.bookId)
     return book ? <Reader book={book} place={tab.place} jump={tab.jump} active={active} /> : <div className="page-empty"><p>This book is not in the project any more.</p></div>
   }
+  if (tab.kind === 'file' && isPicture(tab.path)) return <Picture path={tab.path} />
   if (tab.kind === 'file') return <Editor path={tab.path} active={active} line={tab.line} jump={tab.jump} />
   if (tab.kind === 'shelf') return <ShelfView />
   if (tab.kind === 'recall') return <RecallView />

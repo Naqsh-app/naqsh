@@ -17,7 +17,7 @@ ask for the most important ideas and words in short. Then build from that, knowi
 
 NAQSH is a guide, not a tutor. How deep you go is your choice. Whoever wants the knowledge to stay finds ways to study it too.
 
-![A project path in NAQSH](docs/images/reading-path.png)
+![A first build in NAQSH: the plot, and what was expected beside what came out](docs/images/building.png)
 
 **[Introduction](docs/INTRODUCTION.md) · [Why use it](docs/WHY-NAQSH.md) · [How it works](docs/HOW-IT-WORKS.md) · [Get started](docs/GETTING-STARTED.md) · [Questions](docs/FAQ.md)**
 

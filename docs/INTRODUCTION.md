@@ -10,6 +10,8 @@ beside the AI, or you ask for the most important ideas and words in short. Then 
 
 ![A first prompt becomes a project path](images/reading-path.png)
 
+![The first build, with expected and observed results](images/building.png)
+
 ## The name
 
 *Naqsh* (نقش) is an Arabic word for engraving. An old saying compares learning when you are young to engraving in stone: it stays.

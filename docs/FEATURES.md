@@ -1,6 +1,6 @@
 # What NAQSH can do
 
-Version 0.8.0. What does not work yet is in [Known limits](LIMITS.md).
+Version 0.8.1. What does not work yet is in [Known limits](LIMITS.md).
 
 ## Start with a small build
 - **Project path:** the first build comes first. Start building, ask for **Essential concepts**, or choose **Plan checks** for expected results. Read the supporting pages when you want.
@@ -55,6 +55,7 @@ Version 0.8.0. What does not work yet is in [Known limits](LIMITS.md).
 - **Run** (F5) for Python, C, C++, JavaScript, TypeScript, Go, Java, Rust and shell files. The language has to be installed on your computer.
   C and C++ are compiled into the folder `build`. A Python project with a `.venv` uses it.
 - When a program fails: go to the line, let the AI **explain the error** (it asks you first what you think), or let it **fix it**.
+- **Pictures** that your program makes, such as a plot, open in a tab and change when you run it again.
 - A real terminal below the editor, also for programs that ask you something.
 - Send selected lines to the chat with Ctrl+L.
 

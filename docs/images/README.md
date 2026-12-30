@@ -1,10 +1,11 @@
 # About these pictures
 
-They were taken on 23 December 2026 with NAQSH 0.5.0 on Linux, `home.png` one day later with 0.6.3. The reading path and the answers come from a real session with Claude
-Sonnet 5.6, without changes.
+They were taken on 30 December 2026 on Linux, with NAQSH 0.8.0, and `building.png`, `graph.png` and `models.png` with 0.8.1. The project path,
+the answers, the program and its results come from one real session with Claude Sonnet 5.6, without changes.
 
-- The person who answers in the lesson was played by a second AI, not by a real learner.
-- For the picture of the graph, the three notes and three of the explained words were filled in by hand.
+- The answers of the learner in the lesson were written by an AI, not by a real learner.
+- For the picture of the graph, the three notes and the three explained words were filled in by hand.
+- The simulation was run a second time outside NAQSH, with the same results.
 
 The open book is *Controls Engineering in the FIRST Robotics Competition* by Tyler Veness, licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), from https://github.com/calcmogul/controls-engineering-in-frc. The pictures

@@ -1,7 +1,7 @@
 {
   "name": "naqsh",
   "productName": "NAQSH",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Build with knowledge: the books you need, beside the AI you build with.",
   "private": true,
   "type": "module",

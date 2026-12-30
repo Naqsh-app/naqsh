@@ -289,6 +289,7 @@ export interface Calls {
 
   'files:tree': [void, TreeNode[]]
   'files:read': [{ path: string }, string]
+  'files:picture': [{ path: string }, Uint8Array] // PNG, JPEG, GIF or WebP, only to look at
   'files:write': [{ path: string; text: string }, void]
   'files:create': [{ path: string; dir?: boolean }, void]
   'files:rename': [{ path: string; to: string }, void]

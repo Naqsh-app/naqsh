@@ -1,9 +1,9 @@
 # Known limits
 
-Checked for version 0.8.0 on Ubuntu 24.04. This list says what we know does not work, or was not tested.
+Checked for version 0.8.1 on Ubuntu 24.04. This list says what we know does not work, or was not tested.
 
 ## Not tested
-- Version 0.8.0 on Windows. An earlier version was tried on one computer. macOS was never tried.
+- Version 0.8.1 on Windows. An earlier version was tried on one computer. macOS was never tried.
 - Complete chats with ChatGPT, Gemini, Grok and Copilot accounts, and local models on a real Ollama.
 - A real screen reader, and a disk that is really full.
 - Nobody outside the project has tested the security.

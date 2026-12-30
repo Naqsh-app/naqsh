@@ -6,6 +6,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { app, dialog, shell } from 'electron'
 import type { NoteTaking, TreeNode, Workspace, WorkspaceSettings } from '@shared/api'
+import { isPicture, pictureType } from '@shared/pictures'
 import { answer, Problem, tell } from './bus'
 import { Linked, linksIn, opened, own, PARTS, verified, watchTree, whyNot, within } from './contained'
 import { redact } from './keys'
@@ -253,6 +254,16 @@ export function startWorkspace(): void {
     if (bytes.subarray(0, 8000).includes(0)) throw new Problem('This is not a text file.')
     // Saving a text we did not understand would destroy it.
     try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) } catch { throw new Problem('This text is not in UTF-8, so it cannot be edited here without damage.') }
+  })
+  answer('files:picture', async ({ path }) => {
+    const file = place(path)
+    if (!isPicture(file)) throw new Problem('This is not a picture.')
+    const info = await stat(file).catch(() => { throw new Problem('This file is not there any more.') })
+    if (!info.isFile()) throw new Problem('This is not a picture.')
+    if (info.size > 30_000_000) throw new Problem('This picture is too large to show here.')
+    const bytes = await readFile(file)
+    if (!pictureType(bytes)) throw new Problem('This file cannot be shown as a picture. It may not be complete yet.')
+    return bytes
   })
   answer('files:write', ({ path, text }) => saveFile(place(path), text))
   answer('files:create', async ({ path, dir }) => {

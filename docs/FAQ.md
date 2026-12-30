@@ -2,7 +2,8 @@
 
 **What does NAQSH cost?**
 The app is free. The AI is separate: a plan you already have, a key, or a model on your own computer. In one real session with Claude
-Sonnet 5.6, a project path was shown as about 0.13 dollars and the beginning of a lesson as about 0.02 dollars. With a plan such as
+Sonnet 5.6, a project path was shown as about 0.15 dollars, Essential concepts as about 0.08, and building and running the first
+program as about 0.04. With a plan such as
 Claude Pro you do not pay these amounts one by one; they count towards your limits.
 
 **Is it a tutor?**
