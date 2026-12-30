@@ -1,0 +1,46 @@
+# Installers, each built on its own system. By hand (Actions, Run workflow) or by a tag such as v0.4.0, which also makes a
+# draft release for a person to check and publish.
+name: Installers
+on: { workflow_dispatch: {}, push: { tags: ['v*'] } }
+permissions: { contents: read }
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      # A tag makes the beta, and that is for Linux. By hand you get all three, to try them.
+      matrix:
+        include: ${{ fromJSON(startsWith(github.ref, 'refs/tags/v') && '[{"name":"Linux","os":"ubuntu-latest","args":"--linux deb"}]' || '[{"name":"Linux","os":"ubuntu-latest","args":"--linux deb AppImage"},{"name":"Windows","os":"windows-latest","args":"--win nsis"},{"name":"macOS","os":"macos-latest","args":"--mac dmg --arm64"}]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - name: The tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: '[ "$GITHUB_REF_NAME" = "v$(node -p "require(''./package.json'').version")" ]'
+      - run: npm ci
+      - run: npm test
+      - run: npm run package -- ${{ matrix.args }}
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' } # not signed yet
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: NAQSH-${{ matrix.name }}
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+            dist/*-setup.exe
+            dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { path: installers, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" installers/* --draft --prerelease --generate-notes --title "NAQSH ${GITHUB_REF_NAME#v}" --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ github.token }}' }

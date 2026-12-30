@@ -1,0 +1,38 @@
+.recall { min-height: 100%; container-type: inline-size; outline: none; }
+.recall-in, .recall-rest { max-width: 620px; margin: 0 auto; padding: 9vh 32px 60px; }
+.recall h1 { font: 600 32px/1.2 var(--serif); margin: 4px 0 14px; overflow-wrap: anywhere; }
+.recall h2 { font-size: 12.5px; font-weight: 600; color: var(--soft); margin-bottom: 4px; }
+.recall-left { font-size: 12.5px; }
+.recall-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.recall-box { position: relative; margin-top: 12px; }
+.recall-box textarea { display: block; width: 100%; resize: vertical; padding: 11px 46px 11px 13px; font-size: 15px; line-height: 1.5; background: var(--panel); border-radius: 9px; }
+.recall-mic { position: absolute; top: 7px; right: 8px; }
+.recall-mic.listening { color: var(--bad); animation: recall-breathe 1.2s infinite; } .recall-mic.writing { color: var(--accent); }
+@keyframes recall-breathe { 50% { opacity: .45; } }
+.recall-hint { min-height: 20px; margin-top: 5px; font-size: 12.5px; } .recall-hint + .recall-row { margin-top: 4px; }
+.recall-focus { outline: none; }
+.recall-compare { display: flex; flex-direction: column; gap: 18px; }
+.recall-meaning { font: 17px/1.55 var(--serif); overflow-wrap: anywhere; } .recall-meaning + .soft { margin-top: 12px; }
+.recall blockquote { margin: 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.recall-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.recall-grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.recall-grades button { border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; background: var(--panel); }
+.recall-grades button:hover { background: var(--hover); }
+.recall-grades span { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.recall-grades kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--soft); }
+.recall-grades small { display: block; margin-top: 2px; font-size: 12px; color: var(--soft); }
+.recall-done { list-style: none; margin: 0 0 14px; padding: 0; }
+.recall-done li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 7px 0; border-top: 1px solid var(--line); }
+.recall-done li:last-child { border-bottom: 1px solid var(--line); }
+.recall-done strong { font-weight: 500; overflow-wrap: anywhere; min-width: 0; } .recall-done span { color: var(--soft); }
+.recall-week { margin: 30px 0 22px; }
+.recall-week ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; gap: 6px; }
+.recall-week li { width: 34px; height: 72px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; font-size: 11.5px; color: var(--soft); }
+.recall-week i { width: 14px; border-radius: 3px; background: var(--soft); } .recall-week i.none { background: var(--line); }
+@container (max-width: 520px) {
+  .recall-in, .recall-rest { padding: 26px 18px 40px; }
+  .recall h1 { font-size: 26px; }
+  .recall-grades { grid-template-columns: 1fr; }
+  .recall-grades button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; } .recall-grades small { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .recall-mic.listening { animation: none; } }

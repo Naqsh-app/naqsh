@@ -1,0 +1,11 @@
+name: Something is wrong
+description: It broke, or it did not do what you expected.
+body:
+  - type: textarea
+    attributes: { label: 'What did you want to do, and what happened?' }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: 'How can we see it too?', description: 'Steps, if you know them. Please do not post keys, private notes or pages from books.' }
+  - type: input
+    attributes: { label: 'Version and system', placeholder: 'NAQSH 0.4.1, Ubuntu 24.04' }
+    validations: { required: true }

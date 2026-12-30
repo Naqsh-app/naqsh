@@ -1,0 +1,8 @@
+name: An idea
+description: Something that would help you learn or build.
+body:
+  - type: textarea
+    attributes: { label: 'What can you not do today?' }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: 'How would you like it to work?' }

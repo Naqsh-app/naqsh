@@ -1,0 +1,12 @@
+.banner { display: block; } .banner rect, .banner path { animation: engrave .5s cubic-bezier(.2, .8, .3, 1) backwards; } @keyframes engrave { from { opacity: 0; transform: translateY(-7px); } }
+.wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; } .wall svg, .wall canvas { display: block; } .wall img { width: 100%; height: 100%; object-fit: cover; opacity: .38; }
+.wall.stars .tile { opacity: .5; animation: appear .9s ease-out backwards; } .wall.stars .tile.explained { opacity: .82; } .wall.stars .tile.read { opacity: .7; } .wall.mine .tile { opacity: .38; } .wall.mine .tile.new { opacity: .75; } .wall.mine .tile.read, .wall.mine .tile.explained { opacity: 1; }
+@keyframes appear { from { opacity: 0; } }
+.over { position: relative; z-index: 1; }
+.word-stars { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 4px; } .word-stars svg { width: 21px; height: 21px; } .word-stars polygon { transition: fill .6s, stroke .6s; }
+.star-badge { position: absolute; inset: 0; width: 100%; height: 100%; }
+.swatches { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; } .swatches button { display: grid; gap: 5px; justify-items: center; font-size: 12.5px; color: var(--soft); padding: 5px; border-radius: 10px; } .swatches [aria-checked='true'] { color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
+.swatch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 11px; width: 66px; height: 52px; border-radius: 8px; border: 1px solid; } .swatch i { border-radius: 3px; } .modes.wide { display: inline-flex; } .modes.wide button { padding: 5px 14px; }
+/* The text on the start screens can be longer than the window, so the whole middle stays free. */
+.home > .wall { mask-image: linear-gradient(90deg, #000, #000 calc(50% - 460px), transparent calc(50% - 370px), transparent calc(50% + 370px), #000 calc(50% + 460px)); position: fixed; }
+:root { accent-color: var(--accent); }

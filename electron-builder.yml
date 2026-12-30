@@ -1,0 +1,24 @@
+appId: app.naqsh.desktop
+productName: NAQSH
+copyright: Copyright © 2026 The NAQSH authors
+directories: { output: dist, buildResources: build }
+files: [out/**, package.json, '!**/*.map', '!**/{test,tests,docs,examples,example,__tests__}/**', '!node_modules/sherpa-onnx-*/**/*.md']
+asar: true
+# Native code must be real files. The speech library finds its own .so files beside it.
+asarUnpack: ['node_modules/sherpa-onnx-*/**', 'node_modules/@lydell/node-pty-*/**', out/confine]
+# What an installed app does not need is switched off. runAsNode stays on: Claude Code and Pi get our tools through a small Node bridge.
+electronFuses: { runAsNode: true, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, onlyLoadAppFromAsar: true, grantFileProtocolExtraPrivileges: false }
+linux:
+  target: [deb, AppImage]
+  category: Development
+  executableName: naqsh
+  icon: build/icons
+  synopsis: Build with knowledge.
+  description: The books you need, beside the AI you build with.
+  mimeTypes: [application/x-naqsh]
+  syncDesktopName: true
+deb: { maintainer: 'NAQSH <naqsh-app@users.noreply.github.com>', artifactName: 'naqsh_${arch}.${ext}', fpm: [--replaces, vsprompt, --conflicts, vsprompt] } # it was called vsprompt until 0.3
+appImage: { artifactName: 'NAQSH-${arch}.${ext}' }
+win: { target: [{ target: nsis, arch: [x64] }], icon: build/icon.png, artifactName: 'NAQSH-${arch}-setup.${ext}' }
+nsis: { oneClick: true, perMachine: false }
+mac: { target: [{ target: dmg, arch: [arm64, x64] }], icon: build/icon.png, category: public.app-category.developer-tools, artifactName: 'NAQSH-${arch}.${ext}', extendInfo: { NSMicrophoneUsageDescription: NAQSH turns your voice into text on this Mac. } }

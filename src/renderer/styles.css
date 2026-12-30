@@ -1,0 +1,31 @@
+/* Warm paper for reading, quiet ink for everything around it. One accent, used only for what you can act on. */
+:root {
+  color-scheme: dark;
+  --bg: #1b1b1a; --panel: #212120; --bar: #181817; --raised: #292927; --line: #343431; --hover: #2d2d2a;
+  --ink: #e9e5db; --soft: #a5a094; --faint: #77736a; --accent: #82b8dd; --on-accent: #10202c; --good: #7fc194; --bad: #e5907e; --mark: #f2cf5b;
+  --serif: 'Source Serif 4', Georgia, 'Noto Serif', serif; --sans: system-ui, 'Noto Sans', sans-serif; --mono: 'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbfaf7; --panel: #f3f1eb; --bar: #ece9e1; --raised: #ffffff; --line: #dcd8cd; --hover: #e8e4da;
+  --ink: #23221f; --soft: #66635b; --faint: #8d897f; --accent: #1f6394; --on-accent: #ffffff; --good: #2c7a47; --bad: #b0402e; --mark: #f2cf5b;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13.5px/1.5 var(--sans); overflow: hidden; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; border-radius: 4px; }
+input, textarea, select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; }
+::placeholder { color: var(--faint); opacity: 1; }
+input, textarea { unicode-bidi: plaintext; text-align: start; } /* Arabic is written from the right, also in an English window */
+h1, h2, h3, p { margin: 0; }
+.soft { color: var(--soft); } .faint { color: var(--faint); } .bad { color: var(--bad); } .good { color: var(--good); }
+.go { background: var(--accent); color: var(--on-accent); font-weight: 600; padding: 6px 13px; border-radius: 6px; }
+.alt { border: 1px solid var(--line); padding: 5px 12px; border-radius: 6px; } .alt:hover { background: var(--hover); }
+.link { color: var(--accent); } .link:hover { text-decoration: underline; }
+.icon { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--soft); }
+.icon:hover { background: var(--hover); color: var(--ink); } .icon[aria-pressed='true'] { color: var(--ink); background: var(--raised); }
+::-webkit-scrollbar { width: 11px; height: 11px; } ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

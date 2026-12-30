@@ -1,0 +1,33 @@
+# Every push and pull request: does it compile, and do the tests pass on all three systems?
+name: Check
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Actions are pinned to exact commits, so a moved tag cannot change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: The app opens and loses no notes (Windows and Mac)
+        if: runner.os != 'Linux'
+        run: npm run test:screens && node tests/notes-app.mjs
+        shell: bash
+        timeout-minutes: 12
+      - name: Every screen opens
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:screens
+      - name: Notes are never lost
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node tests/notes-app.mjs
+      - name: Programs can be written and run
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node tests/code-app.mjs

@@ -1,0 +1,19 @@
+.shelf { max-width: 860px; margin: 0 auto; padding: 34px 32px 90px; container-type: inline-size; }
+.shelf-parts { display: flex; gap: 26px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.shelf-parts button { font: 600 22px/1.3 var(--serif); padding: 0 1px 7px; margin-bottom: -1px; color: var(--soft); border-bottom: 2px solid transparent; } .shelf-parts button:hover { color: var(--ink); }
+.shelf-parts [aria-selected='true'] { color: var(--ink); border-color: var(--accent); }
+#shelf-part > p { max-width: 64ch; }
+.shelf-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; } .shelf-filters input { flex: 1; min-width: 200px; }
+.shelf h2 { font: 600 17px/1.35 var(--serif); margin: 30px 0 4px; }
+.shelf ul { list-style: none; margin: 0; padding: 0; }
+.shelf li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: start; padding: 13px 0; border-top: 1px solid var(--line); }
+.shelf li > div { min-width: 0; } .shelf h3 { font-size: 14.5px; font-weight: 600; display: inline; margin-inline-end: 8px; overflow-wrap: anywhere; }
+.shelf-facts { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 12.5px; color: var(--soft); margin-top: 3px; }
+.shelf-loading { display: inline-flex; align-items: center; gap: 9px; font-variant-numeric: tabular-nums; }
+.shelf-loading progress { width: 90px; height: 5px; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--line); }
+.shelf-loading progress::-webkit-progress-bar { background: var(--line); } .shelf-loading progress::-webkit-progress-value { background: var(--accent); }
+.shelf-step { align-items: center; } .path-view li .shelf-step .go { margin: 0; }
+.adder { display: inline-flex; } .paper-link { cursor: pointer; } #shelf-part > [role='status']:not(:empty) { margin-bottom: 12px; }
+.paper-text { margin-top: 5px; line-height: 1.55; overflow-wrap: anywhere; } .paper-text.short { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#paper-words { min-width: 130px; } .shelf-tries { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; } #shelf-part > .shelf-thanks { margin-top: 26px; font-size: 12.5px; }
+@container (max-width: 520px) { .shelf li { grid-template-columns: 1fr; } }
