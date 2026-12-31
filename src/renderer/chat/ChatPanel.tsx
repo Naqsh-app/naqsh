@@ -14,7 +14,8 @@ import { useChat, type Waiting } from './useChat'
 import { hush, speak, useSpeaking } from './speech'
 import { choicesIn, StudyButton, StudyLine, StudyMenu, type Way, wayOf } from './study'
 import { useDictation } from './useDictation'
-import { useVoice } from '../settings/Voice'
+import { spoken, useVoice } from '../settings/Voice'
+import { canHear, MISSED } from '@shared/speech'
 import './chat.css'
 
 const MODES: { id: Mode; name: string; hint: string; box: string }[] = [
@@ -63,7 +64,7 @@ function Chip({ item, remove }: { item: Attachment; remove?: () => void }) {
   const Icon = ICONS[item.kind]
   return <span className="chip" title={item.text ?? item.label}><Icon size={12} /><button onClick={() => item.place && openPlace(item.place)}>{item.label}</button>{remove && <button aria-label={`Remove ${item.label}`} onClick={remove}><X size={12} /></button>}</span>
 }
-interface ChatAction { text: string; mode: Mode; study?: Study | null; alone?: boolean }
+interface ChatAction { text: string; mode: Mode; study?: Study | null; alone?: boolean; attachments?: Attachment[] } // attachments: only with alone
 const NONE: string[] = []
 const EXAMPLES = ['Make my motor stop shaking', 'Build a weather station that sends data to my phone', 'Write a small game with physics', 'Understand and train a neural network from scratch']
 function Message({ message, waiting, decide, live, canSpeak, chatId, changed, choose }: { choose?: (answer: string) => void; canSpeak: boolean; chatId: string | null; changed: (message: ChatMessage) => void; message: ChatMessage; waiting: Waiting[]; decide: Parameters<typeof Tool>[0]['decide']; live: boolean }) {
@@ -108,21 +109,36 @@ export function ChatPanel({ first }: { first: { text: string } | null }) {
   const [handsFree, setHandsFree] = useState(false) // what you say is sent at once, and the answer is read aloud
   const [making, setMaking] = useState(false) // the project for the first message
   useEffect(() => { if (!folder) box.current?.focus() }, [folder])
-  const sendRef = useRef<(say: string, as: Mode, study?: Study | null, alone?: boolean) => Promise<void>>(async () => {})
-  const dictation = useDictation((said) => (handsFree ? void sendRef.current(said, mode) : setText((t) => (t ? `${t.trimEnd()} ${said}` : said))))
+  const sendRef = useRef<(say: string, as: Mode, study?: Study | null, alone?: boolean, own?: Attachment[]) => Promise<boolean>>(async () => false)
+  const gone = useRef(false)
+  useEffect(() => { gone.current = false; return () => { gone.current = true } }, [])
+  /** What you said is never lost, and never sent from another project than the one you said it in. */
+  const keep = (said: string): void => {
+    const beside = (t: string) => (t.trim() ? `${t.trimEnd()} ${said}` : said)
+    if (!gone.current) return setText(beside)
+    try { localStorage.setItem(draft, beside(localStorage.getItem(draft) ?? '')); toast('You left while you were speaking. Your words wait in the message box of that project.') } catch { /* no room */ }
+  }
+  // Hands-free only talks: a word that was heard wrong must not change files, and what waits in the message box stays there.
+  const dictation = useDictation((said) => {
+    if (!handsFree || gone.current) return keep(said)
+    if (said.includes(MISSED)) return keep(said) // it is not all there: read it first
+    if (chat.busy || making || !folder || !models.models.length) { keep(said); return toast(chat.busy ? 'The AI is still answering. Your words wait in the message box.' : 'Your words are in the message box.') }
+    void sendRef.current(said, 'ask', undefined, true).then((ok) => { if (!ok) keep(said) })
+  })
 
   /** alone: only these words, from a button. What waits in the message box stays there. */
-  const send = useCallback(async (say: string, as: Mode, study?: Study | null, alone = false) => {
+  const send = useCallback(async (say: string, as: Mode, study?: Study | null, alone = false, own: Attachment[] = []): Promise<boolean> => {
     const words = say.trim()
-    if (!words || chat.busy || making) return
+    if (!words || chat.busy || making) return false
     const back = (t: string) => (t.trim() && t.trim() !== words ? `${t.trimEnd()}\n\n${words}` : words) // beside what you were typing, never instead of it
-    if (!models.models.length) { if (!alone) setText(back); window.dispatchEvent(new Event('need-model')); return }
-    if (!folder) { setMaking(true); if (await newProject(nameFrom(words), words)) localStorage.removeItem(draft); else setMaking(false); return }
-    const sent = alone ? [] : get().attachments
+    if (!models.models.length) { if (!alone) setText(back); window.dispatchEvent(new Event('need-model')); return false }
+    if (!folder) { setMaking(true); if (await newProject(nameFrom(words), words)) localStorage.removeItem(draft); else setMaking(false); return true }
+    const sent = alone ? own : get().attachments
     if (!alone) { setText((t) => (t.trim() === words ? '' : t)); set({ attachments: [] }) }
     stick.current = true
     const ok = await chat.send(words, as, sent, study === undefined ? chosen : study)
     if (!ok && !alone) { setText(back); set({ attachments: sent }) }
+    return ok
   }, [chat, chosen, models.models.length, folder, making, draft])
   /** After reading, the guesses from before reading are worth a lot. Go on in the chat where they are. */
   const toGuesses = async (study?: Study) => {
@@ -163,7 +179,7 @@ export function ChatPanel({ first }: { first: { text: string } | null }) {
       if (d.alone && chat.busy) return toast('Wait for this answer to finish, then try again.')
       if (d.study === null) choose(null)
       setMode(d.mode)
-      if (chat.busy) { later.current = d; toast('Your question is sent when this answer is done.') } else void toGuesses(d.study ?? undefined).then(() => sendRef.current(d.text, d.mode, d.study, d.alone))
+      if (chat.busy) { later.current = d; toast('Your question is sent when this answer is done.') } else void toGuesses(d.study ?? undefined).then(() => sendRef.current(d.text, d.mode, d.study, d.alone, d.attachments))
     }
     const focus = () => box.current?.focus()
     const study = (e: Event) => { const next = wayOf((e as CustomEvent<Study>).detail); if (next && !chat.busy) void begin(next) } // from the palette
@@ -208,7 +224,7 @@ export function ChatPanel({ first }: { first: { text: string } | null }) {
           {folder && (menu || slash) && !chat.busy && <StudyMenu typed={slash?.[1] ?? null} pick={(w) => void begin(w)} close={() => { setMenu(false); if (slash) setText('') }} />}
           {!folder ? null : way ? <StudyLine way={way} end={() => { choose(undefined); if (now) void chat.endStudy() }} /> : <><div className="modes" role="radiogroup" aria-label="Mode">{MODES.map((m) => <button key={m.id} role="radio" aria-checked={mode === m.id} title={m.hint} onClick={() => setMode(m.id)}>{m.name}</button>)}</div><StudyButton open={menu} toggle={() => setMenu(!menu)} /></>}
           <span className="grow" />
-          {voice.speaking === 'ready' && voice.hearing === 'ready' && <button className="icon" aria-pressed={handsFree} aria-label="Hands-free: send what I say and read the answers aloud" title="Hands-free: send what I say, read the answers aloud" onClick={() => { read.current = chat.messages.at(-1)?.id ?? null; setHandsFree(!handsFree); if (handsFree) hush() }}><Volume2 size={16} /></button>}
+          {voice.speaking === 'ready' && canHear(voice, spoken()) && <button className="icon" aria-pressed={handsFree} aria-label="Hands-free: send what I say and read the answers aloud" title="Hands-free: send what I say in Ask mode, read the answers aloud" onClick={() => { read.current = chat.messages.at(-1)?.id ?? null; setHandsFree(!handsFree); if (handsFree) hush() }}><Volume2 size={16} /></button>}
           <button className={`icon mic ${dictation.state}`} aria-label={dictation.state === 'listening' ? 'Stop dictating' : 'Dictate'} title={dictation.hint} aria-pressed={dictation.state === 'listening'} onClick={dictation.toggle}><Mic size={16} /></button>
           {chat.busy ? <button className="send" aria-label="Stop" onClick={chat.stop}><Square size={13} /></button>
             : <button className="send" aria-label="Send" disabled={!text.trim() || making} onClick={() => void send(text, mode)}><ArrowUp size={16} /></button>}

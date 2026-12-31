@@ -20,6 +20,8 @@ function text(value: unknown, max = 2000, optional = false): string {
 function fields(c: CheckDraft): CheckDraft {
   if (!c || !METHODS.includes(c.method)) throw invalid()
   const item: CheckDraft = { test: text(c.test, 240), method: c.method, source: text(c.source), expected: text(c.expected), observed: text(c.observed), next: text(c.next, 500, true) }
+  const decision = c.decision === undefined ? '' : text(c.decision, 1000, true)
+  if (decision) item.decision = decision
   if (c.page) {
     if (!Number.isSafeInteger(c.page.page) || c.page.page < 1) throw invalid()
     item.page = { bookId: text(c.page.bookId, 128), page: c.page.page }

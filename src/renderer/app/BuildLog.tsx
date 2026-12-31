@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReadingPath } from '@shared/api'
+import type { Attachment, ReadingPath } from '@shared/api'
 import { METHODS, type BuildCheck, type CheckDraft } from '@shared/build-log'
 import { usePageName } from './SearchPanel'
-import { openPlace, recordCheck, set, updateLog, useApp } from './store'
+import { SendChecks } from './SendChecks'
+import { attach, openPlace, recordCheck, set, updateLog, useApp } from './store'
 import './build-log.css'
 
 function CheckForm({ path, draft }: { path: ReadingPath; draft: CheckDraft & { id?: string } }) {
@@ -43,7 +44,8 @@ function CheckForm({ path, draft }: { path: ReadingPath; draft: CheckDraft & { i
         <label>Observed<textarea required rows={2} maxLength={2000} value={draft.observed} onChange={(e) => change({ observed: e.target.value })} /></label>
       </div>
       <label>Next step (optional)<input maxLength={500} value={draft.next} onChange={(e) => change({ next: e.target.value })} /></label>
-      <p className="soft small">Saved in this project. Not added to AI prompts or shared paths.</p>
+      <label>Decision and why (optional)<input maxLength={1000} value={draft.decision ?? ''} onChange={(e) => change({ decision: e.target.value })} /></label>
+      <p className="soft small">Saved in this project. The AI gets it only when you send it. It is never in shared paths.</p>
       <div className="row"><button className="go" type="submit">Save check</button><button className="alt" type="button" onClick={() => set({ checkDraft: null })}>Cancel</button></div>
     </fieldset>
   </form>
@@ -62,6 +64,7 @@ function Check({ item, latest = false }: { item: BuildCheck; latest?: boolean })
       {item.run && <><dt>Run</dt><dd>{item.run.file} · Exit code {item.run.code}</dd></>}
       <dt>Expected</dt><dd dir="auto">{item.expected}</dd>
       <dt>Observed</dt><dd dir="auto">{item.observed}</dd>
+      {item.decision && <><dt>Decision and why</dt><dd dir="auto">{item.decision}</dd></>}
       {!latest && item.next && <><dt>Next step</dt><dd dir="auto">{item.next}</dd></>}
     </dl>
     <div className="row">{confirm ? <>
@@ -74,14 +77,21 @@ function Check({ item, latest = false }: { item: BuildCheck; latest?: boolean })
   </details>
 }
 
-export function BuildLog({ path }: { path: ReadingPath }) {
+export function BuildLog({ path, connected }: { path: ReadingPath; connected: boolean }) {
+  const [asking, setAsking] = useState(false), [item, setItem] = useState<Attachment | null>(null)
   const log = useApp((s) => s.log), draft = useApp((s) => s.checkDraft), saving = useApp((s) => s.savingCheck)
   if (!log) return <p className="soft">Build log unavailable. Reopen the project to try again.</p>
   if (draft) return <CheckForm path={path} draft={draft} />
   const [latest, ...older] = log.checks
+  const decided = log.checks.find((c) => c.decision)?.decision // reopening the project should tell why it is as it is
   return <section className="build-log" aria-label="Build log">
-    <div className="log-heading"><h2>Build log</h2><button className="link" disabled={saving} onClick={() => recordCheck()}>Record a check</button></div>
+    <div className="log-heading"><h2>Build log</h2><span className="grow" />
+      {connected && latest && <button className="link" aria-expanded={asking} onClick={() => setAsking(!asking)}>Ask about my checks</button>}
+      <button className="link" disabled={saving} onClick={() => recordCheck()}>Record a check</button></div>
+    {asking && connected && latest && <><SendChecks path={path} change={setItem} />
+      <div className="row"><button className="alt" disabled={!item} onClick={() => { if (item) attach(item); setAsking(false) }}>Add to my message</button></div></>}
     {!latest ? <p className="small soft">Compare what you expected with what you observed.</p> : <>
+      {decided && <p><strong>Latest decision: </strong><bdi>{decided}</bdi></p>}
       {latest.next && <p><strong>Next step: </strong><bdi>{latest.next}</bdi></p>}
       <Check key={latest.id} item={latest} latest />
       {!!older.length && <details><summary className="soft">Earlier checks ({older.length})</summary>{older.map((item) => <Check key={item.id} item={item} />)}</details>}

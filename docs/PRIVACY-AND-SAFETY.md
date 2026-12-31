@@ -43,7 +43,7 @@ The reader blocks scripts and remote content in books. Text in a book or project
 
 A shared path can include your goal, steps, term meanings, source links and short quotes. Review it before sharing.
 
-**Build log** entries are saved in `.naqsh/build-log.json`. NAQSH does not include them in shared paths or automatically add them to AI prompts. Recording from Run saves the filename and exit code, not the terminal output. Sharing the whole folder shares the log and other project state. Do not put secrets in it.
+**Build log** entries are saved in `.naqsh/build-log.json`. NAQSH does not include them in shared paths. The AI gets a check only when you tick it and send it. You see the exact text first. After that it is part of that chat, on your computer and at your AI provider. Recording from Run saves the filename and exit code, not the terminal output. Sharing the whole folder shares the log and other project state. Do not put secrets in it.
 
 ## What you should do
 

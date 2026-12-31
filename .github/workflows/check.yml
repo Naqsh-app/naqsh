@@ -28,6 +28,9 @@ jobs:
       - name: Record a check and reopen its source
         if: runner.os == 'Linux'
         run: xvfb-run -a node tests/build-log-app.mjs
+      - name: The AI gets only the checks you tick
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node tests/checks-app.mjs
       - name: Notes are never lost
         if: runner.os == 'Linux'
         run: xvfb-run -a node tests/notes-app.mjs

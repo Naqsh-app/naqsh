@@ -5,13 +5,20 @@ import { mkdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import type { Own } from '@shared/speech'
 import { Problem } from '../problem'
 import { replace } from '../replace'
 
 export interface Part { folder: string; base: string; files: { name: string; bytes: number; sha256?: string }[] }
 // Both come from Hugging Face at a fixed revision. Whisper (MIT) hears about 100 languages; Supertonic 3 (OpenRAIL-M)
 // speaks 31. Arabic, French and English are in both.
-export const PARTS: Record<'hearing' | 'speaking', Part> = {
+// TinyASR (Apache 2.0) hears one language, with fewer mistakes than Whisper Small in Arabic and French, and is ten times smaller.
+const own = (name: string, bytes: number, sha256: string): Part => ({ folder: `tiny-${name}`, base: 'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/',
+  files: [{ name, bytes, sha256 }, { name: 'silero_vad.onnx.gz', bytes: 1936861, sha256: '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13' }] })
+export const PARTS: Record<'hearing' | 'speaking' | Own, Part> = {
+  ar: own('ar.tzf.gz', 31288180, 'ab77dcb6a17fd2b4b0d0ecf1534f6b1147ab28dbabcd6e5a4c4340bdd5eeb4e3'),
+  en: own('en-ru-uk.tzf.gz', 33400935, '5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53'),
+  fr: own('fr-de.tzf.gz', 32274593, 'bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226'),
   hearing: { folder: 'whisper-small', base: 'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/8f3c18b358db4d1f2fc1eae49d75cd20989e4309/',
     files: [
       { name: 'small-encoder.int8.onnx', bytes: 112442483, sha256: '4cbe7b22fa9026b843b60a68640c747de05bafb1a11b57edc0e66c232d9f33a9' },

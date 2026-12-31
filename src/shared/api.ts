@@ -2,6 +2,7 @@
 // owns what you see. Everything they say to each other is typed here, and nowhere else.
 
 import type { BuildChange, BuildLog } from './build-log'
+import type { Own } from './speech'
 
 // ---------- workspace: a normal folder ----------
 //   books/     PDF and EPUB files (or links to files elsewhere, listed in .naqsh/library.json)
@@ -275,7 +276,8 @@ export type ChatEvent =
 
 // ---------- voice ----------
 export interface VoiceState {
-  hearing: 'none' | 'missing' | 'installing' | 'ready' // speech to text, on this computer
+  hearing: 'none' | 'missing' | 'installing' | 'ready' // speech to text, on this computer: Whisper, for all languages
+  own?: Record<Own, 'missing' | 'installing' | 'ready'> // speech to text: a small model for one language
   speaking: 'none' | 'missing' | 'installing' | 'ready' // text to speech, on this computer
   progress?: number
   downloadMB?: number
@@ -356,7 +358,7 @@ export interface Calls {
   'chat:undo': [{ chatId: string; messageId: string; undo: boolean }, ChatMessage] // takes back the AI's changes, or puts them back
 
   'voice:state': [void, VoiceState]
-  'voice:install': [{ part: 'hearing' | 'speaking' }, void] // downloads the model after you agreed
+  'voice:install': [{ part: 'hearing' | 'speaking' | Own }, void] // downloads the model after you agreed
   'voice:hear': [{ audio: Float32Array; rate: number; done: boolean; language?: string }, string] // text so far
   'voice:say': [{ text: string }, { audio: Float32Array; rate: number }]
 

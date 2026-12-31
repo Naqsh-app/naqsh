@@ -58,6 +58,16 @@ export function pieces(audio: Float32Array, rate: number, longest = 27): Float32
   out.push(audio.subarray(at))
   return out
 }
+/** A quiet voice, brought to a normal level. Otherwise it is taken for silence and left out. An even sound is a room, not a voice, and stays as it is. */
+export function level(audio: Float32Array, rate: number): Float32Array {
+  const window = Math.max(Math.round(rate * 0.1), 1), loud: number[] = []
+  for (let i = 0; i + window <= audio.length; i += window) { let e = 0; for (let k = i; k < i + window; k++) e += audio[k]! ** 2; loud.push(Math.sqrt(e / window)) }
+  loud.sort((x, y) => x - y)
+  const voice = loud[Math.floor(loud.length * 0.9)] ?? 0, room = loud[Math.floor(loud.length * 0.1)] ?? 0
+  if (voice < 0.0008 || voice > 0.05 || voice < room * 4) return audio
+  const gain = 0.07 / voice
+  return audio.map((v) => Math.max(-1, Math.min(1, v * gain)))
+}
 /** Is there a voice in it at all? The loudest fifth of a second decides. */
 export function audible(audio: Float32Array, rate: number): boolean {
   const window = Math.max(Math.round(rate * 0.2), 1)

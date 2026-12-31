@@ -4,11 +4,11 @@ import { app, utilityProcess, type UtilityProcess } from 'electron'
 import type { VoiceState } from '@shared/api'
 import { answer, Problem, tell } from '../bus'
 import { install, installed, megabytes, PARTS } from './files'
-import { SPOKEN } from '@shared/speech'
+import { isOwn, OWN, SPOKEN } from '@shared/speech'
 import { languageOf, speakable } from './text'
 
 type PartName = keyof typeof PARTS
-let state: VoiceState = { hearing: 'missing', speaking: 'missing' }
+let state: VoiceState = { hearing: 'missing', speaking: 'missing', own: { ar: 'missing', en: 'missing', fr: 'missing' } }
 const loading = new Map<PartName, number>() // how much of each download is here
 const quitting = new AbortController()
 /** Of everything that is being downloaded now, because the window shows one number. */
@@ -17,6 +17,8 @@ function progress(): number | undefined {
   return all.length ? all.reduce((n, p) => n + p.done * p.size, 0) / all.reduce((n, p) => n + p.size, 0) : undefined
 }
 const change = (next: Partial<VoiceState>): void => { state = { ...state, ...next }; tell('voice:changed', state) }
+const now = (part: PartName) => (isOwn(part) ? state.own![part] : state[part])
+const becomes = (part: PartName, next: 'missing' | 'installing' | 'ready'): Partial<VoiceState> => (isOwn(part) ? { own: { ...state.own!, [part]: next } } : { [part]: next })
 const root = (): string => join(app.getPath('userData'), 'voice')
 
 let worker: UtilityProcess | null = null
@@ -39,27 +41,29 @@ function run<T>(job: object): Promise<T> {
 
 export function startVoice(): void {
   app.on('will-quit', () => quitting.abort())
-  void Promise.all((['hearing', 'speaking'] as const).map(async (part) => change({ [part]: (await installed(root(), PARTS[part])) ? 'ready' : 'missing' })))
+  void Promise.all((['hearing', 'speaking', ...OWN] as const).map(async (part) => { const there = await installed(root(), PARTS[part]); change(becomes(part, there ? 'ready' : 'missing')) }))
   answer('voice:state', () => ({ ...state, downloadMB: megabytes(PARTS.hearing) + megabytes(PARTS.speaking) }))
   answer('voice:install', async ({ part }: { part: PartName }) => {
-    if (!Object.hasOwn(PARTS, part) || state[part] === 'installing' || state[part] === 'ready') return
+    if (!Object.hasOwn(PARTS, part) || now(part) === 'installing' || now(part) === 'ready') return
     loading.set(part, 0)
-    change({ [part]: 'installing', progress: progress(), problem: undefined })
+    change({ ...becomes(part, 'installing'), progress: progress(), problem: undefined })
     try {
       await install(root(), PARTS[part], (done) => { if (done - loading.get(part)! > 0.01) { loading.set(part, done); change({ progress: progress() }) } }, { signal: quitting.signal })
       loading.delete(part)
-      change({ [part]: 'ready', progress: progress() })
+      change({ ...becomes(part, 'ready'), progress: progress() })
     } catch (error) {
       if (quitting.signal.aborted) return
       loading.delete(part)
-      change({ [part]: 'missing', progress: progress(), problem: error instanceof Error ? error.message : String(error) })
+      change({ ...becomes(part, 'missing'), progress: progress(), problem: error instanceof Error ? error.message : String(error) })
       throw error
     }
   })
   answer('voice:hear', ({ audio, rate, language }) => {
-    if (state.hearing !== 'ready') throw new Problem('Voice needs a speech model first. You find it in Settings.')
+    const own = isOwn(language) && state.own![language] === 'ready' ? language : null
+    if (!own && state.hearing !== 'ready') throw new Problem('Voice needs a speech model first. You find it in Settings.')
     if (!audio || !Number.isFinite(rate) || rate <= 0) throw new Problem('There is nothing to hear.')
     if (audio.length > rate * 600) throw new Problem('That was more than ten minutes. Dictate in shorter parts.')
+    if (own) return run<string>({ do: 'hear', own: PARTS[own].files[0]!.name, folder: join(root(), PARTS[own].folder), audio, rate, language: own })
     return run<string>({ do: 'hear', folder: join(root(), PARTS.hearing.folder), audio, rate, language: SPOKEN.some(([code]) => code === language) ? language! : '' })
   })
   answer('voice:say', ({ text }) => {

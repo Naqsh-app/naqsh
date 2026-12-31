@@ -1,9 +1,11 @@
 # What NAQSH can do
 
-Version 0.8.2. What does not work yet is in [Known limits](LIMITS.md).
+Version 0.8.4. What does not work yet is in [Known limits](LIMITS.md).
 
 ## Start with a small build
 - **Build log:** record a check on the project path or from a finished Run. Link a source page, compare expected and observed results and write down the next step. You decide when the first build is done. You can reopen it or ask for a next build.
+- **Your checks and the AI:** the AI does not see the build log. Tick **Send my checks too** before **Suggest next build**, or press **Ask about my checks**. You choose the checks and see the exact text first.
+- **Decision and why:** a check can hold what you decided because of it. The latest decision is shown when you open the project again.
 - **Project path:** the first build comes first. Start building, ask for **Essential concepts**, or choose **Plan checks** for expected results. Read the supporting pages when you want.
 - **Try an example project:** a two-page sensor reference and a Python simulation with three checks. No model or hardware needed. Run requires Python 3.
 - **Command results:** the chat shows recorded exit codes, timeouts and stops. They describe what ran, not whether a design is correct.
@@ -70,7 +72,9 @@ We tried a full chat with Claude. See [Known limits](LIMITS.md#not-tested) for g
 
 ## Speak and listen
 - Dictate, and have answers read aloud. Both run on your computer.
-- Hands-free: you speak, NAQSH answers aloud.
+- Arabic, English and French have a small model each (TinyASR, about 35 MB). It hears one language at a time. For a mix or another language there is Whisper (about 375 MB).
+- When you spoke and no words came out, `[...]` marks the place. Hands-free does not send such a message.
+- Hands-free: what you say is sent as a question in Ask mode, and the answer is read aloud. You start and stop the microphone yourself. Hands-free never changes files, and it does not send the pages or files waiting in the message box.
 
 ## Make it yours
 - Seven colour themes: Lapis, Zellige, Pomegranate, Ink, Paper, Saffron and Jasmine.

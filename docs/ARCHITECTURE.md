@@ -17,7 +17,7 @@ came from the window or an AI, `saveFile`/`saveJson` for writing, `statePath()` 
 | Shelf of free books, and papers from arXiv: one click adds them to `books/` | `src/main/shelf`, `src/main/papers` |
 | Search on the web with your own key, and files from there | `src/main/web` |
 | Models, connections, chats, tools | `src/main/ai` |
-| Speech | `src/main/voice` |
+| Speech | `src/main/voice`. TinyASR runs as WebAssembly, see `src/main/voice/tinyasr/README.md` |
 | Shell, tabs, explorer, project path | `src/renderer/app` |
 | Build log and first build status | `src/main/build-log.ts`, `src/shared/build-log.ts`, `src/renderer/app/BuildLog.tsx` |
 | PDF and EPUB reader | `src/renderer/reader` |
@@ -26,7 +26,7 @@ came from the window or an AI, `saveFile`/`saveJson` for writing, `statePath()` 
 | Chat | `src/renderer/chat` |
 | Graph | `src/renderer/graph` |
 
-The build log is separate from `path.json`. Generating another path cannot rewrite observations. Only the builder marks the first build done. Do not infer completion from an exit code or send log entries as user messages.
+The build log is separate from `path.json`. Generating another path cannot rewrite observations. Only the builder marks the first build done. Do not infer completion from an exit code or send log entries without a tick from the builder. `SendChecks.tsx` shows the exact text that goes to the model.
 
 Treat text from books, notes and the AI as untrusted data. Do not insert it as raw HTML. Hidden instructions can still mislead a model.
 NAQSH contains no code copied from LearnHarness or other AGPL projects.

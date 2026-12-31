@@ -10,4 +10,5 @@ for (const [path, info] of Object.entries(lock)) {
   out.push(`${'='.repeat(80)}\n${name} ${info.version} (${info.license ?? 'see text'})\n\n${file ? readFileSync(join(path, file), 'utf8').trim() : 'No licence file in the package.'}\n`)
 }
 out.push(`${'='.repeat(80)}\nfoliate-js (MIT)\n\n${readFileSync('src/renderer/reader/foliate/LICENSE', 'utf8')}`)
+out.push(`${'='.repeat(80)}\nTinyASR (Apache-2.0)\n\n${readFileSync('src/main/voice/tinyasr/LICENSE', 'utf8')}`)
 mkdirSync('out', { recursive: true }); writeFileSync('out/THIRD-PARTY-LICENSES.txt', out.join('\n')); console.log(out.length, 'licences')

@@ -17,3 +17,11 @@
 .check-pair { display: flex; flex-wrap: wrap; gap: 10px; }
 .check-pair label { flex: 1 1 175px; }
 .check-form .row { margin-top: 0; }
+.send-checks { min-width: 0; margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.send-checks legend { padding: 0 6px; font-size: 13px; color: var(--soft); }
+.send-checks label, .send-too { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.send-checks bdi { min-width: 0; overflow-wrap: anywhere; }
+.send-checks input, .send-too input { flex: none; width: auto; }
+.send-checks summary { padding: 4px 0; cursor: pointer; font-size: 13px; }
+.send-checks pre { max-height: 240px; overflow: auto; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }
+.send-too { margin-top: 12px; }

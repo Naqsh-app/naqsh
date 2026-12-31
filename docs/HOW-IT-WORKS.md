@@ -101,7 +101,7 @@ Tomorrow, **Remember** asks you a few words again. The ones you know come back l
 | Part | Where it runs |
 |---|---|
 | Your books, notes, library search, graph, words | Stored or processed locally. Text the AI uses goes to your chosen model. |
-| Dictation and reading aloud | On your computer, after a download of about 520 MB |
+| Dictation and reading aloud | On your computer, after a download: about 35 MB to dictate Arabic, English or French, 375 MB for other languages, 150 MB to read aloud |
 | The AI that answers | At the provider you chose, or on your computer with a local model |
 | Free books and papers | Downloaded from the author, the publisher or arXiv, when you click |
 | Web search, if you connect one | The search service gets your key and the search words the AI chooses. |

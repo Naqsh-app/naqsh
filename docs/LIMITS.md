@@ -1,10 +1,9 @@
 # Known limits
 
-Version 0.8.2. A clean APT install and an upgrade from 0.8.1 were tested in minimal Ubuntu 24.04 containers. The checks cover the executable, desktop entry and linked libraries. Desktop tests run separately. See [installation and signing](GETTING-STARTED.md#1-install).
+Version 0.8.4. The package is installed on a minimal Ubuntu 24.04 before each release. Version 0.8.2 was also started from its menu entry as a normal user, in a virtual machine, with the sandbox on. See [installation and signing](GETTING-STARTED.md#1-install).
 
 ## Not tested
-- Launching from the applications menu after upgrading NAQSH on a regular Ubuntu desktop.
-- Version 0.8.2 on Windows. An earlier version was tried on one computer. We have not tried macOS on real hardware.
+- Version 0.8.4 on Windows. An earlier version was tried on one computer. We have not tried macOS on real hardware.
 - Complete chats with ChatGPT, Gemini, Grok and Copilot accounts, and local models on a real Ollama.
 - A real screen reader, and a disk that is really full.
 - We know of no independent security review.
@@ -52,4 +51,6 @@ Deleting a chat removes its copies.
 - The search on the web was tested on Linux with a real Tavily key. For Exa and Brave Search we tested only that they refuse a wrong key.
 - Papers come only from arXiv. Other fields, such as medicine, are hardly there. Formulas in titles are simplified.
 - How well the AI teaches depends on the model. It was tried with Claude Sonnet 5.6.
+- **Dictation makes mistakes with numbers.** In one of our tests "320 millivolts" became "320000 volts". Check numbers and units before you send or record them.
+- The small speech models hear one language at a time. Dialects can be harder for them than formal Arabic. Very fast speech can lose words without a mark. We tested with public recordings and computer voices, not yet with many real people.
 - Open tabs are not restored, and the download of the speech models cannot be cancelled.

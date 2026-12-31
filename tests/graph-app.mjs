@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch } from './launch.mjs'
+import { launch, toMain } from './launch.mjs'
 import { realBooks } from './library-judged.mjs'
 
 const STEPS = [
@@ -45,11 +45,10 @@ export async function project(run, folder) {
   for (const term of STEPS.flatMap((s) => s[1])) await ask('terms:save', { term, meaning: `What ${term} means, in one plain sentence from the book.`, state: EXPLAINED.has(term) ? 'explained' : READ.has(term) ? 'read' : 'new', ...(EXPLAINED.has(term) ? { yourWords: `I would say ${term} is what keeps the motor honest.` } : {}) })
   return ask
 }
-/** Opens the project through the start screen, like a user, and shows the graph. */
+/** Opens the project like a user, and shows the graph. */
 export async function showGraph(run, folder) {
   await run.page.reload()
-  await run.page.getByRole('button', { name: folder.split('/').at(-1) }).first().click()
-  await run.page.waitForSelector('.workbench')
+  await toMain(run.page, folder.split('/').at(-1))
   await run.page.getByRole('button', { name: 'Graph' }).first().click()
   await run.page.waitForSelector('.graph-stage canvas')
 }
@@ -84,7 +83,7 @@ if (process.argv[1] === import.meta.filename) {
   await page.waitForTimeout(3000)
   const before = await spots()
   writeFileSync(join(folder, 'notes', 'New thought.md'), '# New thought\nThe Kalman filter is an observer.')
-  await page.waitForTimeout(4000)
+  for (let n = 0; n < 40 && !(await spots())['note:notes/New thought.md']; n++) await page.waitForTimeout(500) // it is saved when the picture has come to rest
   const after = await spots()
   assert.ok(after['note:notes/New thought.md'], 'a new note did not appear')
   const moved = Object.keys(before).map((id) => Math.hypot(before[id][0] - after[id][0], before[id][1] - after[id][1])).sort((a, b) => b - a)
