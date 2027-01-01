@@ -11,7 +11,7 @@ send us statistics.
 |---|---|
 | Books, notes, words, graph, chats | Stored on your computer |
 | Messages, project context, pages, notes, files and command output used by the AI | Sent to the model you chose, local or remote |
-| Your voice | It stays on your computer |
+| Your voice | The recording stays on your computer and is not kept. The text goes to the model you chose when you send it. With Hands-free on, that is as soon as you stop |
 | Words the AI or you search books with, at most 150 letters for the AI | openlibrary.org |
 | Search words for papers | arxiv.org |
 | Words the AI searches the web with, at most 150 letters | Tavily, Exa or Brave Search. Only if you connect one |
@@ -43,7 +43,7 @@ The reader blocks scripts and remote content in books. Text in a book or project
 
 A shared path can include your goal, steps, term meanings, source links and short quotes. Review it before sharing.
 
-**Build log** entries are saved in `.naqsh/build-log.json`. NAQSH does not include them in shared paths. The AI gets a check only when you tick it and send it. You see the exact text first. After that it is part of that chat, on your computer and at your AI provider. Recording from Run saves the filename and exit code, not the terminal output. Sharing the whole folder shares the log and other project state. Do not put secrets in it.
+**Build log** entries are saved in `.naqsh/build-log.json`. NAQSH does not include them in shared paths. The AI gets a check only when you tick it and send it. No check is ticked for you. What waits in the message box goes only with the message box, not with other buttons. You see the exact text first. After that it is part of that chat, on your computer and at your AI provider. Recording from Run saves the filename and exit code, not the terminal output. Sharing the whole folder shares the log and other project state. Do not put secrets in it.
 
 ## What you should do
 

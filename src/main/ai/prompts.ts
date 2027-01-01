@@ -103,5 +103,8 @@ const PLAIN = `You are the guide inside NAQSH, a desktop app where people build 
 export const systemPrompt = (mode: Mode, notes: NoteTaking, tools = true, study?: Study, auto: Auto = 'ask'): string =>
   (tools ? [ALWAYS, ...(study ? [studyPrompt(study)] : [SHORT, { guide: GUIDE, ask: ASK, build: auto === 'ask' ? BUILD : BUILD.replace(ASKED, FREELY[auto]) }[mode]]), NOTES[notes]] : [PLAIN, ...(study ? [studyPrompt(study)] : [])]).join('\n\n')
 
+/** Hands-free: a word that was heard wrong must not change anything. */
+export const SPOKEN = `This message was spoken, and a program wrote it down. Words, numbers and units may be wrong: if something does not fit, ask. In this answer you can only look things up. You cannot save notes, terms or a project path, and you cannot change files or run commands. If they want that, say that they can type it. The answer is read aloud: keep it short, and leave out tables and code unless they ask.`
+
 /** Sent once when a first answer came back without a path. */
 export const NUDGE = 'You have not shown a reading path yet. Call propose_path now with what you found. If a step has no good page in the library, use a book from find_book, or a paper from find_paper when no book covers it, or a source from search_web when neither does. Only if the user named no goal, or said they do not want a path now, ask in one sentence what they want to build instead.'

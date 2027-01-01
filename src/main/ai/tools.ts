@@ -27,6 +27,7 @@ export interface Around {
   mine: string[] // what the user wrote in this chat
   catalog: Map<string, CatalogBook> // books and papers really found, by link
   changes?: Recorder // so that every change in project/ can be taken back
+  reading?: boolean // this answer may look at things and change nothing of yours
   locked?: boolean // commands run without a question, so they get no network and none of your other files
 }
 type Command = 'command' | 'open command' | 'locked command' // an open command is one that is not confined
@@ -494,4 +495,6 @@ async function changeFile(file: string, before: string | null, after: string, ch
   } }
 }
 
-export const toolsFor = (mode: Mode, notes: NoteTaking): Tool[] => tools.filter((t) => t.modes.includes(mode) && !(t.name === 'write_note' && notes === 'me'))
+/** All that an answer to hands-free speech may use. A list of what is allowed, so that a new tool is not in it by accident. */
+const READING = new Set(['list_books', 'search_books', 'read_pages', 'book_sections', 'find_book', 'find_paper', 'search_web', 'list_notes', 'read_note', 'open_page', 'list_files', 'read_file', 'search_files'])
+export const toolsFor = (mode: Mode, notes: NoteTaking, reading = false): Tool[] => tools.filter((t) => t.modes.includes(mode) && !(t.name === 'write_note' && notes === 'me') && (!reading || READING.has(t.name)))

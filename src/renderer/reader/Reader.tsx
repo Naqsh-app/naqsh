@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent as Key, type ReactNode, type RefObject } from 'react'
 import { AArrowDown, AArrowUp, ArrowLeft, ArrowRight, BookOpenText, ChevronDown, ChevronUp, List, Moon, Search, X, ZoomIn, ZoomOut } from 'lucide-react'
-import type { Book, Place } from '@shared/api'
-import { attach, attempt, toast } from '../app/store'
+import type { Attachment, Book, Place } from '@shared/api'
+import { attach, attempt, set, toast } from '../app/store'
 import { ask, on } from '../bridge'
 import { ReaderError, type Chapter, type Engine, type Hooks, type Selected, type View } from './engine'
 import type { Found } from './finder'
@@ -134,8 +134,8 @@ export function Reader({ book, place, jump, active }: { book: Book; place?: Plac
     else if (what === 'note') window.dispatchEvent(new CustomEvent('note-quote', { detail: { text, place: at, book } }))
     else {
       const start = shorten(text, 40)
-      attach({ kind: 'selection', label: `${book.title}, ${pageLabel(book, page)}: "${start}${start === text ? '' : '...'}"`, text, place: at })
-      if (what === 'explain') window.dispatchEvent(new CustomEvent('chat-say', { detail: { text: 'Explain this passage.', mode: 'ask' } }))
+      const item: Attachment = { kind: 'selection', label: `${book.title}, ${pageLabel(book, page)}: "${start}${start === text ? '' : '...'}"`, text, place: at }
+      if (what === 'explain') { set({ chat: true }); window.dispatchEvent(new CustomEvent('chat-say', { detail: { text: 'Explain this passage.', mode: 'ask', attachments: [item] } })) } else attach(item)
     }
     engine.current?.clear()
     setSelected(null)

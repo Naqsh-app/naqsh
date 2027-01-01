@@ -17,7 +17,7 @@ import { notSecretLink, projectFile } from './files'
 import { bookBy, call } from './library'
 import { runLibrary } from './library-session'
 import { PI, runPi } from './pi-program'
-import { NUDGE, systemPrompt } from './prompts'
+import { NUDGE, SPOKEN, systemPrompt } from './prompts'
 import { checkCitations, checkPapers } from './quotes'
 import { type Answer, type Desk, MOST, TOO_MANY, toolHost } from './toolbox'
 import type { Kind } from './tools'
@@ -119,7 +119,7 @@ async function booksReady(signal: AbortSignal, say: (text: string | null) => voi
 }
 
 /** One answer: gathers what the model needs, runs it, and checks what it cites. */
-async function produce(chat: Chat, run: Run, choice: Choice, mode: Mode, question: ChatMessage): Promise<Outcome> {
+async function produce(chat: Chat, run: Run, choice: Choice, mode: Mode, question: ChatMessage, spoken: boolean): Promise<Outcome> {
   const open = workspace()
   const { desk } = run
   const { message, signal } = desk
@@ -132,13 +132,13 @@ async function produce(chat: Chat, run: Run, choice: Choice, mode: Mode, questio
   }
   const [books, path, terms, attached] = await Promise.all([call('books:list').catch(() => []), call('path:get').catch(() => null), call('terms:list').catch(() => []), readAttachments(question.attachments ?? [])])
   const mine = chat.messages.filter((m) => m.role === 'you').map((m) => m.text)
-  const all = toolHost(desk, { mode, notes: open.settings.noteTaking, mine, catalog: chat.catalog, changes: run.changes })
+  const all = toolHost(desk, { mode, notes: open.settings.noteTaking, mine, catalog: chat.catalog, changes: run.changes, reading: spoken })
   const host = choice.tools ? all : { ...all, tools: [] }
   let piece = 0 // where the newest piece of the answer starts
   let gap = false
   let rounds = 0
   const turn = (prompt: string): Turn => ({
-    system: systemPrompt(mode, open.settings.noteTaking, choice.tools, chat.study, autoIn(open.folder)), prompt, model: choice.id, thinking: choice.thinking, host, signal,
+    system: systemPrompt(mode, open.settings.noteTaking, choice.tools, chat.study, autoIn(open.folder)) + (spoken ? `\n\n${SPOKEN}` : ''), prompt, model: choice.id, thinking: choice.thinking, host, signal,
     text(delta) {
       if (signal.aborted || !delta) return
       if (message.text.length > LONGEST) return desk.halt?.('The answer did not end, so NAQSH stopped it.')
@@ -200,13 +200,17 @@ async function produce(chat: Chat, run: Run, choice: Choice, mode: Mode, questio
 }
 
 const practise = (chat: Chat, study: Study | null): void => { if (study && STUDIES.includes(study)) chat.study = study; else delete chat.study }
-async function send({ id, text, mode, attachments, study }: Calls['chat:send'][0]): Promise<{ id: string }> {
+async function send({ id, text, mode, attachments, study, folder, spoken }: Calls['chat:send'][0]): Promise<{ id: string }> {
+  const here = folder ?? workspace().folder
   if (!text.trim() && !attachments.length) throw new Problem('Write a message first.')
   if (id && runs.has(id)) throw new Problem('Wait for the answer, or stop it first.')
   const choice = await currentChoice()
+  const same = (): void => { if (workspace().folder !== here) throw new Problem('Another project was opened meanwhile, so this was not sent.') }
+  same()
   // The first message of a project is always answered with what to read.
   // Not when you ask about a file you wrote: then you are past the beginning.
   const first = ![...chats.values()].some((c) => c.messages.length) && !attachments.some((a) => a.path?.startsWith('project/')) && !(await call('path:get').catch(() => null))
+  same()
   const fresh = randomUUID()
   const chat: Chat = id ? need(id) : { id: fresh, title: titleFrom(text || attachments[0]?.label || ''), updated: 0, messages: [], file: statePath('chats', `${fresh}.json`), allowed: new Set(), catalog: new Map() }
   if (runs.has(chat.id)) throw new Problem('Wait for the answer, or stop it first.')
@@ -235,15 +239,15 @@ async function send({ id, text, mode, attachments, study }: Calls['chat:send'][0
     if (!id) chats.delete(chat.id)
     throw error
   })
-  run.done = work(chat, run, choice, chat.study ? 'ask' : first ? 'guide' : mode, question) // while you practise, nothing is built
+  run.done = work(chat, run, choice, chat.study || spoken ? 'ask' : first ? 'guide' : mode, question, spoken === true) // while you practise, nothing is built
   return { id: chat.id }
 }
-async function work(chat: Chat, run: Run, choice: Choice, mode: Mode, question: ChatMessage): Promise<void> {
+async function work(chat: Chat, run: Run, choice: Choice, mode: Mode, question: ChatMessage, spoken: boolean): Promise<void> {
   const { message } = run.desk
   // The window learns the id of a new chat from the answer to its call, so the events come after that.
   await new Promise((later) => setTimeout(later, 30))
   say({ chatId: chat.id, type: 'start', message: structuredClone(message) })
-  const result = await produce(chat, run, choice, mode, question).catch((error: unknown): Outcome => {
+  const result = await produce(chat, run, choice, mode, question, spoken).catch((error: unknown): Outcome => {
     if (error instanceof Problem) return { tokens: 0, cost: 0, error: error.message }
     console.error('[chat]', error)
     return { tokens: 0, cost: 0, error: explain(error instanceof Error ? error.message : String(error), choice.name) }

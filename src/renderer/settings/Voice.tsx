@@ -26,7 +26,7 @@ export function Voice() {
   const more = (url: string, name: string) => <button className="link" onClick={() => void ask('app:external', { url })}>{name}</button>
   return (
     <section className="settings-part"><h2>Voice</h2>
-      <p className="soft">Your voice is turned into text on this computer. Nothing you say is sent anywhere. The text goes to the AI only when you send it.</p>
+      <p className="soft">Your voice is turned into text on this computer, and the recording is not kept. The text goes to the AI when you send it. With Hands-free on, it is sent as soon as you stop.</p>
       <label className="settings-row"><span className="grow"><strong>I dictate in</strong><span className="soft" style={{ display: 'block' }}>Arabic, English and French have a small model of their own. It hears one language at a time.</span></span>
         <select value={language} onChange={(e) => choose(e.target.value)}>
           <optgroup label="A small model">{OWN.map((code) => <option key={code} value={code}>{NAMES.get(code)}</option>)}</optgroup>

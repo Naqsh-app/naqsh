@@ -1,6 +1,6 @@
 # What NAQSH can do
 
-Version 0.8.4. What does not work yet is in [Known limits](LIMITS.md).
+Version 0.8.5. What does not work yet is in [Known limits](LIMITS.md).
 
 ## Start with a small build
 - **Build log:** record a check on the project path or from a finished Run. Link a source page, compare expected and observed results and write down the next step. You decide when the first build is done. You can reopen it or ask for a next build.
@@ -74,7 +74,7 @@ We tried a full chat with Claude. See [Known limits](LIMITS.md#not-tested) for g
 - Dictate, and have answers read aloud. Both run on your computer.
 - Arabic, English and French have a small model each (TinyASR, about 35 MB). It hears one language at a time. For a mix or another language there is Whisper (about 375 MB).
 - When you spoke and no words came out, `[...]` marks the place. Hands-free does not send such a message.
-- Hands-free: what you say is sent as a question in Ask mode, and the answer is read aloud. You start and stop the microphone yourself. Hands-free never changes files, and it does not send the pages or files waiting in the message box.
+- Hands-free: what you say is sent as a question in Ask mode, and the answer is read aloud. You start and stop the microphone yourself. The answer can only look things up: it cannot change notes, words, your project path or files, and it cannot run commands. What waits in the message box stays there. If you change the chat, the model or the project while you speak, your words wait in the message box.
 
 ## Make it yours
 - Seven colour themes: Lapis, Zellige, Pomegranate, Ink, Paper, Saffron and Jasmine.

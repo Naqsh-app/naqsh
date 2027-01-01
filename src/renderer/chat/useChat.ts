@@ -43,11 +43,11 @@ export function useChat(folder: string) {
     }
   }), [refresh])
 
-  const send = useCallback(async (text: string, mode: Mode, attachments: Attachment[], study?: Study | null): Promise<boolean> => {
+  const send = useCallback(async (text: string, mode: Mode, attachments: Attachment[], study?: Study | null, spoken = false): Promise<boolean> => {
     const mine: ChatMessage = { id: `you-${Date.now()}`, role: 'you', text, attachments }
     setMessages((l) => [...l, mine]); setBusy(true)
     // Events may arrive before the answer to this call, so a new chat gets its id from the answer and then loads.
-    const reply = await attempt(ask('chat:send', { id: current.current, text, mode, attachments, ...(study === undefined ? {} : { study }) }))
+    const reply = await attempt(ask('chat:send', { id: current.current, text, mode, attachments, ...(study === undefined ? {} : { study }), ...(current.current ? {} : { folder }), ...(spoken ? { spoken } : {}) }))
     if (!reply) { setMessages((l) => l.filter((m) => m !== mine)); setBusy(false); return false }
     if (reply.id !== current.current) {
       current.current = reply.id; setId(reply.id)
@@ -56,7 +56,7 @@ export function useChat(folder: string) {
     }
     refresh()
     return true
-  }, [refresh])
+  }, [refresh, folder])
   const stop = useCallback(() => { if (current.current) void attempt(ask('chat:stop', { id: current.current })) }, [])
   const decide = useCallback((toolId: string, answer: 'once' | 'always' | 'no') => {
     setWaiting((w) => w.filter((x) => x.tool.id !== toolId))

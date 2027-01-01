@@ -2,8 +2,8 @@
 import { FitAddon } from '@xterm/addon-fit'
 import { type ILink, Terminal } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
-import type { Mode } from '@shared/api'
-import { attach, attempt, get, openFile, set, toast } from '../app/store'
+import type { Attachment, Mode } from '@shared/api'
+import { attempt, get, openFile, set, toast } from '../app/store'
 import { ask, on, platform } from '../bridge'
 import { saveOpen } from '../editor/Editor'
 import { PLACE, placeIn } from './place'
@@ -110,9 +110,9 @@ export function mount(id: string, into: HTMLElement): () => void {
 export function askAbout(id: string, how: 'explain' | 'fix'): void {
   const t = get().terminals.find((x) => x.id === id), o = open.get(id)
   if (!t?.run || !o) return
-  attach({ kind: 'file', label: t.title, path: t.run })
-  attach({ kind: 'selection', label: `What ${t.title} said`, text: o.tail.trim().slice(-6000) })
-  window.dispatchEvent(new CustomEvent('chat-say', { detail: how === 'explain'
+  const attachments: Attachment[] = [{ kind: 'file', label: t.title, path: t.run }, { kind: 'selection', label: `What ${t.title} said`, text: o.tail.trim().slice(-6000) }]
+  set({ chat: true })
+  window.dispatchEvent(new CustomEvent('chat-say', { detail: { attachments, ...(how === 'explain'
     ? { text: `My program ${t.title} stopped with this error. Ask me first, in one short question, what I think it means. Then explain it.`, mode: 'ask' satisfies Mode }
-    : { text: `My program ${t.title} stopped with this error. Find the cause, tell me in one or two sentences what it is, and fix it.`, mode: 'build' satisfies Mode } }))
+    : { text: `My program ${t.title} stopped with this error. Find the cause, tell me in one or two sentences what it is, and fix it.`, mode: 'build' satisfies Mode }) } }))
 }

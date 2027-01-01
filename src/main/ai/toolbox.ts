@@ -26,7 +26,7 @@ const freely = (kind: Kind, folder: string): boolean => { const level = autoIn(f
 const COLOURS = /\u001b\[[\d;]*m/g // what programs send to colour a terminal
 
 export function toolHost(desk: Desk, around: Around): ToolHost {
-  const tools = toolsFor(around.mode, around.notes)
+  const tools = toolsFor(around.mode, around.notes, around.reading)
   const { folder } = workspace()
   const show = (tool: ToolCall): void => desk.say({ chatId: desk.chatId, type: 'tool', messageId: desk.message.id, tool: { ...tool } })
   return {

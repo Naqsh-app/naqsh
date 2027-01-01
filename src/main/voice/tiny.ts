@@ -84,6 +84,6 @@ export class Tiny {
       const again = this.#padded(samples.subarray(from, to), language, 1)
       words.splice(before, 0, ...(again.length ? again : [{ text: MISSED, start: from / RATE, end: to / RATE }]))
     }
-    return written(words)
+    return words.some((w) => w.text !== MISSED) ? written(words) : '' // only noise: nothing was understood
   }
 }

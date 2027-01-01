@@ -1,9 +1,9 @@
 # Known limits
 
-Version 0.8.4. The package is installed on a minimal Ubuntu 24.04 before each release. Version 0.8.2 was also started from its menu entry as a normal user, in a virtual machine, with the sandbox on. See [installation and signing](GETTING-STARTED.md#1-install).
+Version 0.8.5. The package is installed on a minimal Ubuntu 24.04 before each release. Version 0.8.2 was also started from its menu entry as a normal user, in a virtual machine, with the sandbox on. See [installation and signing](GETTING-STARTED.md#1-install).
 
 ## Not tested
-- Version 0.8.4 on Windows. An earlier version was tried on one computer. We have not tried macOS on real hardware.
+- Version 0.8.5 on Windows. An earlier version was tried on one computer. We have not tried macOS on real hardware.
 - Complete chats with ChatGPT, Gemini, Grok and Copilot accounts, and local models on a real Ollama.
 - A real screen reader, and a disk that is really full.
 - We know of no independent security review.
@@ -52,5 +52,5 @@ Deleting a chat removes its copies.
 - Papers come only from arXiv. Other fields, such as medicine, are hardly there. Formulas in titles are simplified.
 - How well the AI teaches depends on the model. It was tried with Claude Sonnet 5.6.
 - **Dictation makes mistakes with numbers.** In one of our tests "320 millivolts" became "320000 volts". Check numbers and units before you send or record them.
-- The small speech models hear one language at a time. Dialects can be harder for them than formal Arabic. Very fast speech can lose words without a mark. We tested with public recordings and computer voices, not yet with many real people.
+- The small speech models hear one language at a time. Dialects can be harder for them than formal Arabic. Very fast speech, or a very quiet sentence, can lose words without a mark. We tested with public recordings and computer voices, not yet with many real people.
 - Open tabs are not restored, and the download of the speech models cannot be cancelled.

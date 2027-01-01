@@ -5,7 +5,7 @@ export function speakable(markdown: string): string {
   return markdown.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/`([^`\n]*)`/g, '$1')
     .replace(/!\[[^\]]{0,300}\]\([^)]{0,1000}\)/g, ' ').replace(/\[\[([^\]|[]{1,300})(?:\|([^\][]{0,300}))?\]\]/g, (_, name: string, label?: string) => label || name).replace(/\[([^\]]{1,300})\]\([^)]{0,1000}\)/g, '$1')
     .replace(/https?:\/\/\S+/g, ' ').replace(/^[ \t]*(#{1,6}|>|[-*+]|\d{1,9}\.)[ \t]+/gm, '').replace(/^\|?[\s:|-]+\|?$/gm, ' ').replace(/[*_~|$\\{}<>#]/g, ' ')
-    .replace(/[ \t]+/g, ' ').replace(/ +([,.;:!?])/g, '$1').replace(/ *\n\s*/g, '\n').trim()
+    .replace(/[ \t]+/g, ' ').replace(/ +([,;:!?]|\.(?!\d))/g, '$1').replace(/ *\n\s*/g, '\n').trim()
 }
 /** The last pause that fits, else the last space, else the limit itself: Chinese, Japanese and long addresses have no spaces. */
 function cutAt(text: string, limit: number): number {
@@ -15,10 +15,12 @@ function cutAt(text: string, limit: number): number {
   if (space > 0) return space
   return /[\uD800-\uDBFF]/.test(text[limit - 1]!) ? limit - 1 : limit // never between the two halves of one sign
 }
+/** A point with a letter or a number right behind it ends nothing: 0.025, convert.py. */
+const SENTENCE = /(?:[^.!?؟。…]|\.(?=[\p{L}\p{N}]))+[.!?؟。…]*["»)]*\s*|[.!?؟。…]+/gu
 /** Pieces short enough to be spoken soon, cut where a speaker would pause. */
 export function sentences(text: string, limit = 260): string[] {
   const out: string[] = []
-  for (const line of text.split('\n')) for (const part of line.match(/[^.!?؟。…]+[.!?؟。…]*["»)]*\s*|[.!?؟。…]+/g) ?? []) {
+  for (const line of text.split('\n')) for (const part of line.match(SENTENCE) ?? []) {
     let rest = part.trim()
     while (rest.length > limit) { const at = cutAt(rest, limit); out.push(rest.slice(0, at).trim()); rest = rest.slice(at).trim() }
     if (/[\p{L}\p{N}]/u.test(rest)) { const last = out.at(-1); if (last && last.length + rest.length < 60) out[out.length - 1] = `${last} ${rest}`; else out.push(rest) }
@@ -58,15 +60,29 @@ export function pieces(audio: Float32Array, rate: number, longest = 27): Float32
   out.push(audio.subarray(at))
   return out
 }
-/** A quiet voice, brought to a normal level. Otherwise it is taken for silence and left out. An even sound is a room, not a voice, and stays as it is. */
+const LOUD = 0.07 // how loud a voice should be
+/** Quiet speech, brought to a normal level, each stretch between two pauses by itself: a quiet sentence between loud ones would be
+ *  taken for silence and left out. The room is not a voice and stays as it is. So do short sounds, such as a click. */
 export function level(audio: Float32Array, rate: number): Float32Array {
   const window = Math.max(Math.round(rate * 0.1), 1), loud: number[] = []
   for (let i = 0; i + window <= audio.length; i += window) { let e = 0; for (let k = i; k < i + window; k++) e += audio[k]! ** 2; loud.push(Math.sqrt(e / window)) }
-  loud.sort((x, y) => x - y)
-  const voice = loud[Math.floor(loud.length * 0.9)] ?? 0, room = loud[Math.floor(loud.length * 0.1)] ?? 0
-  if (voice < 0.0008 || voice > 0.05 || voice < room * 4) return audio
-  const gain = 0.07 / voice
-  return audio.map((v) => Math.max(-1, Math.min(1, v * gain)))
+  const room = [...loud].sort((x, y) => x - y)[Math.floor(loud.length * 0.1)] ?? 0
+  const least = Math.max(room * 3, 0.0002)
+  let out: Float32Array | null = null
+  for (let from = 0; from < loud.length; from++) {
+    if (loud[from]! <= least) continue
+    let to = from // the last window of this stretch. A pause is a third of a second
+    for (let k = from + 1; k < loud.length && k - to <= 3; k++) if (loud[k]! > least) to = k
+    const heard = loud.slice(from, to + 1).filter((v) => v > least).sort((x, y) => x - y)
+    const voice = heard[Math.floor(heard.length * 0.9)]!
+    if (heard.length >= 4 && voice < LOUD * 0.7) {
+      out ??= audio.slice()
+      const gain = LOUD / voice, a = Math.max(from - 1, 0) * window, b = Math.min((to + 2) * window, audio.length)
+      for (let k = a; k < b; k++) out[k] = Math.max(-1, Math.min(1, audio[k]! * (1 + (gain - 1) * Math.min(1, (k - a + 1) / window, (b - k) / window)))) // no jump at its ends
+    }
+    from = to + 1
+  }
+  return out ?? audio
 }
 /** Is there a voice in it at all? The loudest fifth of a second decides. */
 export function audible(audio: Float32Array, rate: number): boolean {

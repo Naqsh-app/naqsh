@@ -343,7 +343,7 @@ export interface Calls {
 
   'chat:list': [void, ChatInfo[]]
   'chat:open': [{ id: string }, ChatMessage[]]
-  'chat:send': [{ id: string | null; text: string; mode: Mode; attachments: Attachment[]; study?: Study | null }, { id: string }] // study: begins one, null ends it, left out changes nothing
+  'chat:send': [{ id: string | null; text: string; mode: Mode; attachments: Attachment[]; study?: Study | null; folder?: string; spoken?: boolean }, { id: string }] // study: begins one, null ends it, left out changes nothing. folder: the project a new chat is for. spoken: hands-free, so the answer may only read
   'chat:study': [{ id: string; study: Study | null }, void]
   'chat:stop': [{ id: string }, void]
   'chat:approve': [{ chatId: string; toolId: string; answer: 'once' | 'always' | 'no' }, void]

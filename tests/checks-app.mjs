@@ -69,6 +69,8 @@ try {
   await button('Suggest next build').click(); await answered(1)
   assert.doesNotMatch(JSON.stringify(calls), /Private check|Open check/)
   await page.getByLabel('Send my checks too').check()
+  assert.equal(await page.locator('.send-checks input:checked').count(), 0) // nothing is ticked for you
+  await button('Tick all').click()
   await page.getByLabel('Private check 111').uncheck()
   await page.getByText('See what will be sent').click()
   const seen = await page.innerText('.send-checks pre')
@@ -85,6 +87,7 @@ try {
   console.log('ok   the AI gets the checks you ticked, word for word as shown, and the box is off again when you come back')
 
   await button('Ask about my checks').click()
+  await button('Tick all').click()
   await button('Add to my message').click()
   await page.waitForSelector('.composer .chip:has-text("Build log")')
   await page.fill('.composer textarea', 'Why is it lower?')
@@ -99,7 +102,7 @@ try {
     await button('Stop dictating').click()
   }
   await page.click('.modes button:text-is("Build")')
-  await button('Ask about my checks').click(); await button('Add to my message').click()
+  await button('Ask about my checks').click(); await button('Tick all').click(); await button('Add to my message').click()
   await page.fill('.composer textarea', 'A draft')
   await page.click('[aria-label^="Hands-free"]')
   await speak('spoken words 333'); await answered(4)
